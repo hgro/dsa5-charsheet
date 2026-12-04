@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSA 5 Heldendokument</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@500;700&display=swap">
+<style>
+/* VOICE: ruhiges Abenteurer-Handwerk, ein Werkzeug am Spieltisch, kein Poster
+   IDEA: ein in Leder gebundenes Heldenbuch mit Pergamentseiten und Registerreitern
+   PICTURE: das Heldenporträt und die Ausrüstungs-Puppe; im Spiel die Energiebalken
+   COLOUR and TYPE: Pergament, Waldgrün, Messinggold; Cinzel für Titel, Alegreya für Text
+   LAYOUT: lederner Kopf mit Reitern, darunter Karten im Raster, ab 900px zweispaltig */
+:root{color-scheme:light dark;
+--bg:light-dark(#ebe1ca,#14120e);--card:light-dark(#fbf6ea,#1f1b15);--card2:light-dark(#f2e9d5,#29241c);
+--ink:light-dark(#2a2017,#ece3cf);--mut:light-dark(#74644d,#a8987c);--line:light-dark(#d8c7a3,#3f3628);
+--gold:light-dark(#94701f,#d0a95e);--acc:light-dark(#2b5343,#8bc0a7);--accink:light-dark(#fff,#0f1f18);
+--hdr:#1d2822;--hdrink:#efe3c4;--le:light-dark(#a3302a,#e3786c);--ae:light-dark(#2b5b93,#86afe3);
+--ke:light-dark(#98700c,#e5bb55);--warn:light-dark(#a3302a,#f0907f);--ok:light-dark(#2c6a3d,#93d3a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.45 Alegreya,Georgia,serif;overflow-x:clip;background:var(--bg) radial-gradient(ellipse at 15% -10%,color-mix(in srgb,var(--gold) 14%,transparent),transparent 55%) no-repeat;min-height:100vh}
+h1,h2,h3,.cz{font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:30;background:var(--hdr) linear-gradient(180deg,#24322a,#18211c);color:var(--hdrink);border-bottom:2px solid #b08a3e;box-shadow:0 2px 10px rgb(0 0 0/.25)}
+.top .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(3vw,12px) 6px;max-width:1240px;margin:0 auto}
+.hn{flex:1 1 220px}.hn h1{margin:0;font-size:clamp(20px,3vw,26px);line-height:1.1;color:#f5e8c6}.hn small{color:#c3b48f;font-size:14px}
+.chip{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border:1px solid #6f5c33;border-radius:999px;background:#121a16;font-variant-numeric:tabular-nums}
+.chip b{font-size:20px;color:#f1d48a}.chip.neg b{color:#ff9d8f}
+.seg{display:inline-flex;border:1px solid #6f5c33;border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:#cbbd99;min-height:40px;padding:0 12px;cursor:pointer;font-size:15px}
+.seg button.on{background:#b08a3e;color:#1a1208;font-weight:700}
+.tb{background:transparent;border:1px solid #6f5c33;color:#efe3c4;border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer;font-size:15px}
+.tb:hover{background:#2c3b33}
+.tabs{display:flex;gap:2px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:0 max(3vw,12px);scrollbar-width:none}
+.tabs a{flex:none;padding:10px 14px 11px;color:#bfb08c;text-decoration:none;font:700 15px Cinzel,serif;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a.on{color:#fff6dc;border-bottom-color:#d0a95e}
+</style>
+<header class="top">
+ <div class="row" id="topRow"></div>
+ <nav class="tabs" id="tabs">
+  <a href="#held" data-t="held">Held</a><a href="#ausruestung" data-t="ausruestung">Ausrüstung</a><a href="#fertigkeiten" data-t="fertigkeiten">Fertigkeiten</a><a href="#kampf" data-t="kampf">Kampftechniken</a><a href="#vorteile" data-t="vorteile">Vor- &amp; Nachteile</a><a href="#zauber" data-t="zauber">Zauber</a>
+ </nav>
+</header>
+<style>
+main{max-width:1240px;margin:0 auto;padding:18px max(3vw,12px) 80px}
+.g{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.held{grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.held{grid-template-columns:300px minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px color-mix(in srgb,var(--gold) 30%,transparent),0 1px 3px rgb(0 0 0/.07)}
+.card h2{font-size:17px;margin:0 0 12px;color:var(--acc);display:flex;align-items:center;gap:10px}
+.card h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 70%,transparent),transparent)}
+.card h2 .x{order:2;font:500 14px Alegreya,serif;color:var(--mut)}
+.card h3{font-size:14px;margin:16px 0 6px;color:var(--gold)}
+.mut{color:var(--mut)}.sm{font-size:14px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.warn{color:var(--warn)}.okc{color:var(--ok)}
+.btn{min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--gold)}.btn.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700}
+.btn.s{min-height:36px;padding:0 10px;font-size:15px}.btn.d{color:var(--warn)}
+.ib{width:40px;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--card2);cursor:pointer;display:inline-grid;place-items:center;padding:0;flex:none}
+.ib svg{width:20px;height:20px}.ib:hover{border-color:var(--gold)}
+.stp{display:inline-flex;align-items:center;gap:4px}
+.stp button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:20px;line-height:1;padding:0}
+.stp button:active{background:var(--gold);color:#fff}
+.stp b{min-width:2.4ch;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);width:100%}
+textarea{min-height:110px;resize:vertical}
+label.f{display:block;font-size:14px;color:var(--mut)}label.f>*{margin-top:3px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:10px}
+.fg .w2{grid-column:span 2}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge{display:inline-block;padding:1px 7px;border-radius:6px;border:1px solid var(--line);font-size:13px;font-family:Cinzel,serif;font-weight:700;background:var(--card2)}
+.hint{font-size:14px;color:var(--mut);margin:6px 0 0}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card2);font-size:15px}
+</style>
+<main id="main"></main>
+<style>
+.pic{aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),color-mix(in srgb,var(--acc) 16%,var(--card2)));display:grid;place-items:center}
+.pic img{width:100%;height:100%;object-fit:cover}.pic svg{width:62%;opacity:.5;color:var(--acc)}
+.eg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.eg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.et{border:1px solid var(--line);border-radius:10px;padding:10px 6px 8px;text-align:center;background:var(--card2);display:grid;justify-items:center;gap:2px}
+.et .cz{font-size:16px;color:var(--acc)}.et small{font-size:13px;color:var(--mut);line-height:1.1}
+.et .v{font:700 32px/1.1 Cinzel,serif;color:var(--ink);background:none;border:0;cursor:pointer;padding:0 6px}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.sv{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card2)}
+.sv small{display:block;font-size:13px;color:var(--mut);line-height:1.2}.sv b{font:700 22px Cinzel,serif}
+.res{display:grid;gap:14px}
+.rs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.rs .lab{font:700 15px Cinzel,serif;display:flex;justify-content:space-between;gap:8px}
+.rs .lab .num{font:700 18px Alegreya,serif}
+.bar{grid-column:1/-1;height:12px;border-radius:6px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);transition:width .3s}
+.rb{display:flex;gap:6px;flex-wrap:wrap}.rb input{width:76px;min-height:40px;text-align:center}
+.pips{display:flex;gap:6px}.pips button{width:34px;height:34px;border-radius:50%;border:2px solid var(--ke);background:transparent;cursor:pointer;padding:0}
+.pips button.on{background:var(--ke)}
+.zs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 16px}
+.zs>div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px dashed var(--line);padding:4px 0}
+.lst{list-style:none;margin:0;padding:0}.lst li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.chk li{justify-content:flex-start}
+</style>
+<style>
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.tr:last-child{border-bottom:0}
+.tn{background:none;border:0;padding:0;text-align:left;cursor:pointer;font-size:17px;font-weight:500;color:var(--ink)}
+.tn:hover{color:var(--acc);text-decoration:underline}
+.pr{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.cost{font-size:13px;color:var(--mut);min-width:5.5em;text-align:right;white-space:nowrap}
+.kt{grid-template-columns:minmax(0,1fr) auto auto auto auto}
+.av{display:inline-grid;min-width:52px;text-align:center;line-height:1.05}.av small{font-size:12px;color:var(--mut)}.av b{font:700 20px Cinzel,serif}
+@media(max-width:560px){.tr .cost{display:none}.kt{grid-template-columns:minmax(0,1fr) auto auto}.kt .avs{grid-column:1/-1;display:flex;gap:8px}}
+.srch{max-width:320px}
+.wt{width:100%;border-collapse:collapse;font-size:16px}
+.wt th{font:700 13px Cinzel,serif;color:var(--mut);text-align:left;padding:6px;border-bottom:1px solid var(--gold)}
+.wt td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.wt td.n,.wt th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+</style>
+<style>
+.doll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:repeat(5,minmax(78px,auto));gap:8px}
+.dpic{grid-column:2;grid-row:1/6;border-radius:12px;overflow:hidden;border:1px solid var(--gold);background:linear-gradient(170deg,var(--card2),color-mix(in srgb,var(--acc) 20%,var(--card2)));display:grid;place-items:center;min-height:300px}
+.dpic img{width:100%;height:100%;object-fit:cover}.dpic svg{width:70%;color:var(--acc);opacity:.45}
+.slot{border:1.5px dashed var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;background:var(--card2);cursor:pointer;min-height:78px;font-size:14px;line-height:1.15;transition:outline-color .15s}
+.slot small{font:700 11px Cinzel,serif;color:var(--mut);letter-spacing:.04em}
+.slot.f{border-style:solid;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card2))}
+.slot.hot,.drop.hot{outline:3px solid var(--acc);outline-offset:1px}
+.slot.tgt{border-color:var(--acc)}
+.it{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.it.sel{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:8px}
+.grip{width:36px;height:40px;display:grid;place-items:center;cursor:grab;touch-action:none;color:var(--mut);flex:none;border-radius:8px}
+.grip:hover{background:var(--card2)}
+.it .nm{flex:1;background:none;border:0;text-align:left;padding:4px 0;cursor:pointer;font-size:16px}
+.it .nm small{display:block;color:var(--mut);font-size:13px}
+.it select{width:auto;min-height:38px;padding:4px 6px;font-size:15px}
+.ghost{position:fixed;z-index:99;pointer-events:none;padding:8px 14px;border-radius:10px;background:var(--acc);color:var(--accink);font-weight:700;box-shadow:0 6px 18px rgb(0 0 0/.3);transform:translate(-50%,-120%)}
+.meter{height:14px;border-radius:7px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;background:var(--acc)}.meter i.o{background:var(--warn)}
+.geld{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+</style>
+<style>
+dialog{border:1px solid var(--gold);border-radius:14px;background:var(--card);color:var(--ink);padding:0;width:min(580px,94vw);max-height:90vh;box-shadow:0 20px 60px rgb(0 0 0/.4)}
+dialog::backdrop{background:rgb(12 9 5/.55)}
+.dh{padding:14px 18px;border-bottom:1px solid var(--line);font:700 18px Cinzel,serif;color:var(--acc)}
+.db{padding:16px 18px;overflow:auto;max-height:62vh}
+.df{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}
+.df .sp{flex:1}
+.dice{display:flex;gap:10px;justify-content:center;margin:14px 0 8px;flex-wrap:wrap}
+.die{width:62px;height:62px;display:grid;place-items:center;font:700 24px Cinzel,serif;color:#fff;background:var(--acc);clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);animation:roll .4s ease-out}
+.die.bad{background:var(--warn)}.die.k{background:#c39a2e}.die.w6{background:var(--gold);clip-path:none;border-radius:12px}
+.die span{display:block;font:500 11px Alegreya,serif;margin-top:-4px;text-align:center}
+@keyframes roll{from{transform:rotate(-140deg) scale(.6);opacity:0}}
+.rz{text-align:center;font-size:19px;font-weight:700;margin:6px 0}
+.tgts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:15px}
+.tgts span{border:1px solid var(--line);border-radius:8px;padding:2px 8px;background:var(--card2)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:100;background:#1d2822;color:#f5e8c6;border:1px solid #b08a3e;padding:10px 18px;border-radius:10px;max-width:90vw;box-shadow:0 6px 20px rgb(0 0 0/.3)}
+.toast[hidden]{display:none}
+</style>
+<dialog id="dlg"><div class="dh" id="dlgH"></div><div class="db" id="dlgB"></div><div class="df" id="dlgF"></div></dialog>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fImg" accept="image/*" hidden>
+<input type="file" id="fJson" accept=".json,application/json" hidden>
+<style>
+[hidden]{display:none!important}
+.g2{align-items:start}@media(max-width:899px){.pic{max-width:240px;margin-inline:auto}}
+.av{border:1px solid var(--line);border-radius:8px;background:var(--card2);padding:3px 8px;cursor:pointer;min-height:44px}
+.av:hover{border-color:var(--gold)}.avs{display:inline-flex;gap:6px}
+@media(max-width:520px){.rs{grid-template-columns:minmax(0,1fr)}.doll{gap:6px}.slot{min-height:70px;font-size:13px}.dpic{min-height:240px}}
+</style>
+<script>{
+const EIG=['MU','KL','IN','CH','FF','GE','KO','KK'];
+const EIGN={MU:'Mut',KL:'Klugheit',IN:'Intuition',CH:'Charisma',FF:'Fingerfertigkeit',GE:'Gewandtheit',KO:'Konstitution',KK:'Körperkraft'};
+const FAK={A:1,B:2,C:3,D:4};
+/* Steigerungstabelle: A–D kosten Faktor bis Wert 12, danach Faktor × (Wert − 11); E kostet 15 bis 14, danach 15 × (Wert − 13) */
+const stepCost=(k,v)=>k==='E'?(v<=14?15:15*(v-13)):(v<=12?FAK[k]:FAK[k]*(v-11));
+function sumCost(k,from,to){let s=0;for(let v=from+1;v<=to;v++)s+=stepCost(k,v);for(let v=to+1;v<=from;v++)s-=stepCost(k,v);return s}
+
+const SPEZ={
+ Mensch:{le:5,sk:-5,zk:-5,gs:8,ap:0,fix:{},plus:EIG,minus:null,auto:'Eine Eigenschaft +1 nach Wahl'},
+ Elf:{le:2,sk:-4,zk:-6,gs:8,ap:18,fix:{IN:1,GE:1},plus:null,minus:['KL','KK'],zauberer:true,auto:'IN +1, GE +1, KL oder KK −2; Zauberer automatisch (weitere automatische Vorteile laut Regelwerk)'},
+ Halbelf:{le:5,sk:-4,zk:-6,gs:8,ap:0,fix:{},plus:EIG,minus:null,auto:'Eine Eigenschaft +1 nach Wahl'},
+ Zwerg:{le:8,sk:-4,zk:-4,gs:6,ap:61,fix:{KO:1,KK:1},plus:null,minus:['CH','GE'],auto:'KO +1, KK +1, CH oder GE −2; Dunkelsicht I (weitere automatische Vorteile laut Regelwerk)'}
+};
+
+const GRADE=[['Unerfahren',900,12,10,8,95,8],['Durchschnittlich',1000,13,10,10,98,10],['Erfahren',1100,14,10,12,100,12],['Kompetent',1200,15,13,14,102,14],['Meisterlich',1400,16,16,16,105,16],['Brillant',1700,17,19,18,109,18],['Legendär',2100,18,20,20,114,20]]
+ .map(([n,ap,eig,fert,kt,sum,zau])=>({n,ap,eig,fert,kt,sum,zau}));
+
+/* Gruppe;Name;Probe;Steigerungsfaktor;Belastung relevant */
+const TAL=`Körper;Fliegen;MU IN GE;B;1
+Körper;Gaukeleien;MU CH FF;A;1
+Körper;Klettern;MU GE KK;B;1
+Körper;Körperbeherrschung;GE GE KO;D;1
+Körper;Kraftakt;KO KK KK;B;1
+Körper;Reiten;CH GE KK;B;1
+Körper;Schwimmen;GE KO KK;B;1
+Körper;Selbstbeherrschung;MU MU KO;D;0
+Körper;Singen;KL CH KO;A;0
+Körper;Sinnesschärfe;KL IN IN;D;0
+Körper;Tanzen;KL CH GE;A;1
+Körper;Taschendiebstahl;MU FF GE;B;1
+Körper;Verbergen;MU IN GE;C;1
+Körper;Zechen;KL KO KK;A;0
+Gesellschaft;Bekehren & Überzeugen;MU KL CH;B;0
+Gesellschaft;Betören;MU CH CH;B;0
+Gesellschaft;Einschüchtern;MU IN CH;B;0
+Gesellschaft;Etikette;KL IN CH;B;0
+Gesellschaft;Gassenwissen;KL IN CH;C;0
+Gesellschaft;Menschenkenntnis;KL IN CH;C;0
+Gesellschaft;Überreden;MU IN CH;C;0
+Gesellschaft;Verkleiden;IN CH GE;B;0
+Gesellschaft;Willenskraft;MU IN CH;D;0
+Natur;Fährtensuchen;MU IN GE;C;1
+Natur;Fesseln;KL FF KK;A;0
+Natur;Fischen & Angeln;FF GE KO;A;0
+Natur;Orientierung;KL IN IN;B;0
+Natur;Pflanzenkunde;KL FF KO;C;0
+Natur;Tierkunde;MU MU CH;C;0
+Natur;Wildnisleben;MU GE KO;C;1
+Wissen;Brett- & Glücksspiel;KL KL IN;A;0
+Wissen;Geographie;KL KL IN;B;0
+Wissen;Geschichtswissen;KL KL IN;B;0
+Wissen;Götter & Kulte;KL KL IN;B;0
+Wissen;Kriegskunst;MU KL IN;B;0
+Wissen;Magiekunde;KL KL IN;C;0
+Wissen;Mechanik;KL KL FF;B;0
+Wissen;Rechnen;KL KL IN;A;0
+Wissen;Rechtskunde;KL KL IN;A;0
+Wissen;Sagen & Legenden;KL KL IN;B;0
+Wissen;Sphärenkunde;KL KL IN;B;0
+Wissen;Sternkunde;KL KL IN;A;0
+Handwerk;Alchimie;MU KL FF;C;0
+Handwerk;Boote & Schiffe;FF GE KK;B;1
+Handwerk;Fahrzeuge;CH FF KO;A;0
+Handwerk;Handel;KL IN CH;B;0
+Handwerk;Heilkunde Gift;MU KL IN;B;0
+Handwerk;Heilkunde Krankheiten;MU IN KO;B;0
+Handwerk;Heilkunde Seele;IN CH KO;B;0
+Handwerk;Heilkunde Wunden;KL FF FF;D;0
+Handwerk;Holzbearbeitung;FF GE KK;B;0
+Handwerk;Lebensmittelbearbeitung;IN FF FF;A;0
+Handwerk;Lederbearbeitung;FF GE KO;B;0
+Handwerk;Malen & Zeichnen;IN FF FF;A;0
+Handwerk;Metallbearbeitung;FF KO KK;C;0
+Handwerk;Musizieren;CH FF KO;A;0
+Handwerk;Schlösserknacken;IN FF FF;C;0
+Handwerk;Steinbearbeitung;FF FF KK;A;0
+Handwerk;Stoffbearbeitung;KL FF FF;A;0`.split('\n').map(l=>{const[g,n,p,k,b]=l.split(';');return{g,n,p:p.split(' '),k,bel:b==='1'}});
+const TALG=['Körper','Gesellschaft','Natur','Wissen','Handwerk'];
+const TALGN={Körper:'Körpertalente',Gesellschaft:'Gesellschaftstalente',Natur:'Naturtalente',Wissen:'Wissenstalente',Handwerk:'Handwerkstalente'};
+
+/* Name, Leiteigenschaft(en), Steigerungsfaktor, Parade möglich, Fernkampf */
+const KT=[['Armbrüste','FF','B',0,1],['Blasrohre','FF','B',0,1],['Bögen','FF','C',0,1],['Diskusse','FF','C',0,1],['Dolche','GE','B',1,0],['Fechtwaffen','GE','C',1,0],['Hiebwaffen','KK','C',1,0],['Kettenwaffen','KK','C',0,0],['Lanzen','KK','B',0,0],['Peitschen','FF','B',0,0],['Raufen','GE KK','B',1,0],['Schilde','KK','C',1,0],['Schleudern','FF','B',0,1],['Schwerter','GE KK','C',1,0],['Stangenwaffen','GE KK','C',1,0],['Wurfwaffen','FF','B',0,1],['Zweihandhiebwaffen','KK','C',1,0],['Zweihandschwerter','KK','C',1,0]]
+ .map(([n,l,k,pa,fern])=>({n,l:l.split(' '),k,pa:!!pa,fern:!!fern}));
+
+/* ap = Kosten pro Stufe; frei = Kosten selbst eintragen; d = Detailangabe (wofür?) */
+const VORT=[
+ {id:'adel',n:'Adel',ap:5,max:3},{id:'altersresistenz',n:'Altersresistenz',ap:5},{id:'beidhaendig',n:'Beidhändig',ap:15},
+ {id:'begabung',n:'Begabung',frei:1,d:'Fertigkeit'},{id:'dunkelsicht',n:'Dunkelsicht',ap:10,max:2},{id:'entfernungssinn',n:'Entfernungssinn',ap:10},
+ {id:'flink',n:'Flink',ap:8,fx:'GS +1'},{id:'fuchssinn',n:'Fuchssinn',ap:15},{id:'geweihter',n:'Geweihter',ap:25,fx:'Karmaenergie, Liturgien'},
+ {id:'glueck',n:'Glück',ap:30,max:3,fx:'+1 Schicksalspunkt je Stufe'},{id:'gutaussehend',n:'Gutaussehend',ap:20,max:2},
+ {id:'herausFert',n:'Herausragende Fertigkeit',frei:1,d:'Fertigkeit'},{id:'herausKT',n:'Herausragende Kampftechnik',frei:1,d:'Kampftechnik'},
+ {id:'hitzeresistenz',n:'Hitzeresistenz',ap:5},{id:'hoheAK',n:'Hohe Astralkraft',ap:6,max:7,fx:'AsP +1 je Stufe'},
+ {id:'hoheKaK',n:'Hohe Karmalkraft',ap:6,max:7,fx:'KaP +1 je Stufe'},{id:'hoheLK',n:'Hohe Lebenskraft',ap:6,max:7,fx:'LeP +1 je Stufe'},
+ {id:'hoheSK',n:'Hohe Seelenkraft',ap:25,fx:'SK +1'},{id:'hoheZK',n:'Hohe Zähigkeit',ap:25,fx:'ZK +1'},
+ {id:'immunitaet',n:'Immunität',frei:1,d:'Gift / Krankheit'},{id:'kaelteresistenz',n:'Kälteresistenz',ap:5},{id:'nichtschlaefer',n:'Nichtschläfer',ap:8},
+ {id:'reich',n:'Reich',ap:1,max:10},{id:'richtungssinn',n:'Richtungssinn',ap:10},{id:'schlangenmensch',n:'Schlangenmensch',ap:6},
+ {id:'sozAnp',n:'Soziale Anpassungsfähigkeit',ap:10},{id:'unscheinbar',n:'Unscheinbar',ap:4},
+ {id:'regAE',n:'Verbesserte Regeneration (Astralenergie)',ap:10,max:3,fx:'+1 AsP je Stufe bei Rast'},
+ {id:'regKE',n:'Verbesserte Regeneration (Karmaenergie)',ap:10,max:3,fx:'+1 KaP je Stufe bei Rast'},
+ {id:'regLE',n:'Verbesserte Regeneration (Lebensenergie)',ap:10,max:3,fx:'+1 LeP je Stufe bei Rast'},
+ {id:'vertrauen',n:'Vertrauenerweckend',ap:25},{id:'waffenbegabung',n:'Waffenbegabung',frei:1,d:'Kampftechnik'},
+ {id:'wohlklang',n:'Wohlklang',ap:5},{id:'zaeherHund',n:'Zäher Hund',ap:20},{id:'zauberer',n:'Zauberer',ap:25,fx:'Astralenergie, Zauber'},
+ {id:'zeitgefuehl',n:'Zeitgefühl',ap:2},{id:'eigenV',n:'Eigener Vorteil …',frei:1,d:'Bezeichnung'}];
+const NACHT=[
+ {id:'angst',n:'Angst vor …',ap:8,max:3,d:'wovor'},{id:'arm',n:'Arm',ap:1,max:3},{id:'behaebig',n:'Behäbig',ap:4,fx:'GS −1'},
+ {id:'blind',n:'Blind',ap:50},{id:'blutrausch',n:'Blutrausch',ap:10},{id:'eingeSinn',n:'Eingeschränkter Sinn',ap:8,d:'Sinn'},
+ {id:'farbenblind',n:'Farbenblind',ap:2},{id:'gesucht',n:'Gesucht',ap:5,max:3,d:'von wem'},{id:'haesslich',n:'Hässlich',ap:10,max:2},
+ {id:'hitzeempf',n:'Hitzeempfindlich',ap:3},{id:'kaelteempf',n:'Kälteempfindlich',ap:3},{id:'koerpAuff',n:'Körperliche Auffälligkeit',ap:2,d:'welche'},
+ {id:'lichtempf',n:'Lichtempfindlich',ap:20},{id:'niedrigeAK',n:'Niedrige Astralkraft',ap:2,max:7,fx:'AsP −1 je Stufe'},
+ {id:'niedrigeKaK',n:'Niedrige Karmalkraft',ap:2,max:7,fx:'KaP −1 je Stufe'},{id:'niedrigeLK',n:'Niedrige Lebenskraft',ap:4,max:7,fx:'LeP −1 je Stufe'},
+ {id:'niedrigeSK',n:'Niedrige Seelenkraft',ap:25,fx:'SK −1'},{id:'niedrigeZK',n:'Niedrige Zähigkeit',ap:25,fx:'ZK −1'},
+ {id:'pech',n:'Pech',ap:20,max:3,fx:'−1 Schicksalspunkt je Stufe'},{id:'persSchw',n:'Persönlichkeitsschwäche',frei:1,d:'z. B. Arroganz, Eitelkeit'},
+ {id:'prinzip',n:'Prinzipientreue',ap:10,max:3,d:'Prinzipien'},{id:'schlAngew',n:'Schlechte Angewohnheit',ap:2,d:'welche'},
+ {id:'schlEig',n:'Schlechte Eigenschaft',frei:1,d:'z. B. Neugier, Goldgier'},
+ {id:'schlRegAE',n:'Schlechte Regeneration (Astralenergie)',ap:10,fx:'−1 AsP bei Rast'},{id:'schlRegKE',n:'Schlechte Regeneration (Karmaenergie)',ap:10,fx:'−1 KaP bei Rast'},
+ {id:'schlRegLE',n:'Schlechte Regeneration (Lebensenergie)',ap:10,fx:'−1 LeP bei Rast'},{id:'stumm',n:'Stumm',ap:40},{id:'taub',n:'Taub',ap:40},
+ {id:'unfaehig',n:'Unfähig',frei:1,d:'Fertigkeit'},{id:'unfrei',n:'Unfrei',ap:8},{id:'verpflicht',n:'Verpflichtungen',ap:10,max:3,d:'wem gegenüber'},
+ {id:'zerbrechlich',n:'Zerbrechlich',ap:20},{id:'eigenN',n:'Eigener Nachteil …',frei:1,d:'Bezeichnung'}];
+
+/* Sonderfertigkeiten: typ, Name, AP je Stufe (null = frei), max. Stufe */
+const SFK=[
+ ['Sprache','Muttersprache (Kultur)',0,3],['Sprache','Sprache',2,3],['Schrift','Schrift',null,1],
+ ['Allgemein','Fertigkeitsspezialisierung',null,1],['Allgemein','Ortskenntnis',null,1],['Allgemein','Tradition',null,1],['Allgemein','Merkmalskenntnis',null,1],
+ ['Kampf','Belastungsgewöhnung',25,2],['Kampf','Kampfreflexe',10,3],['Kampf','Verbessertes Ausweichen',15,3],['Kampf','Finte',15,3],['Kampf','Wuchtschlag',15,3],
+ ['Kampf','Präziser Schuss/Wurf',15,3],['Kampf','Schildkampf',10,2],['Kampf','Beidhändiger Kampf',20,2],['Kampf','Schnellladen',10,1],['Kampf','Vorstoß',10,1],
+ ['Allgemein','Eigene Sonderfertigkeit',null,1]].map(([t,n,ap,max])=>({t,n,ap,max}));
+
+/* Zauber: Name, Probe, SF, Merkmal, Kosten, Reichweite, Wirkungsdauer – bitte mit dem Regelwerk abgleichen, alles editierbar */
+const ZAU=[['Adlerauge','KL IN FF','A','Hellsicht','4 AsP','selbst','QS × 3 KR'],['Analys Arkanstruktur','KL KL IN','B','Hellsicht','4 AsP','Berührung','sofort'],
+ ['Armatrutz','KL IN FF','B','Verwandlung','4/8/16 AsP','selbst','5 Min.'],['Axxeleratus','KL GE KO','B','Verwandlung','8 AsP','Berührung','QS × 5 KR'],
+ ['Balsam Salabunde','KL IN FF','B','Heilung','mind. 4 AsP','Berührung','sofort'],['Bannbaladin','MU IN CH','B','Einfluss','8 AsP','4 Schritt','QS × 3 Min.'],
+ ['Blick in die Gedanken','MU KL IN','B','Hellsicht','8 AsP','4 Schritt','aufrechterhaltend'],['Blitz dich find','MU IN CH','A','Einfluss','4 AsP','8 Schritt','QS KR'],
+ ['Corpofesso','KL IN KO','B','Verwandlung','8 AsP','8 Schritt','QS × 3 KR'],['Disruptivo','MU KL CH','B','Antimagie','8 AsP','8 Schritt','sofort'],
+ ['Duplicatus','KL IN CH','B','Illusion','8 AsP','selbst','QS × 3 KR'],['Flim Flam','KL CH FF','A','Elementar','2 AsP','selbst','aufrechterhaltend'],
+ ['Fulminictus','KL IN KO','C','Schaden','8 AsP','8 Schritt','sofort'],['Gardianum','KL IN KO','B','Antimagie','8 AsP','selbst','5 Min.'],
+ ['Harmlose Gestalt','KL IN CH','B','Illusion','8 AsP','selbst','QS × 3 Min.'],['Horriphobus','MU IN CH','B','Einfluss','8 AsP','8 Schritt','QS × 3 KR'],
+ ['Ignifaxius','MU KL CH','C','Elementar','8 AsP','16 Schritt','sofort'],['Invocatio Minima','MU MU CH','C','Dämonisch','16 AsP','4 Schritt','variabel'],
+ ['Manifesto','MU KL CH','A','Elementar','4 AsP','4 Schritt','QS × 3 Min.'],['Motoricus','KL FF KK','B','Telekinese','4 AsP','8 Schritt','aufrechterhaltend'],
+ ['Odem Arcanum','MU KL IN','A','Hellsicht','4 AsP','selbst','sofort'],['Paralysis','KL IN KO','B','Verwandlung','16 AsP','8 Schritt','QS × 3 KR'],
+ ['Penetrizzel','KL KL IN','B','Hellsicht','8 AsP','selbst','aufrechterhaltend'],['Psychostabilis','MU KL IN','B','Heilung','8 AsP','Berührung','QS × 3 Std.'],
+ ['Respondami','MU IN CH','B','Einfluss','8 AsP','Berührung','QS × 3 KR'],['Salander','MU KL KO','C','Verwandlung','32 AsP','4 Schritt','QS × 3 Std.'],
+ ['Sanftmut','MU IN CH','B','Einfluss','8 AsP','4 Schritt','QS × 3 Min.'],['Silentium','KL IN CH','B','Illusion','8 AsP','selbst','QS × 3 Min.'],
+ ['Somnigravis','MU IN CH','B','Einfluss','8 AsP','4 Schritt','QS × 2 Std.'],['Spinnenlauf','KL GE KK','B','Verwandlung','8 AsP','selbst','QS × 3 Min.'],
+ ['Transversalis','MU KL IN','C','Telekinese','mind. 8 AsP','selbst','sofort'],['Visibili','KL IN GE','B','Illusion','8 AsP','selbst','QS × 3 Min.'],
+ ['Wasseratem','MU KL KO','B','Verwandlung','8 AsP','Berührung','QS × 30 Min.']]
+ .map(([n,p,k,m,c,r,d])=>({n,p:p.split(' '),k,m,c,r,d}));
+const TRICKS=['Bauchreden','Duft','Feuerfinger','Glöckchen','Handwärme','Lockruf','Regenbogenaugen','Schnipsen','Signatur','Trocken','Zielschuss'];
+
+const SLOTS=[['helm','Kopf',1,1],['hals','Hals',1,3],['umhang','Umhang',2,1],['ruestung','Rüstung',2,3],['rechts','Rechte Hand',3,1],['links','Linke Hand',3,3],['hand','Handschuhe',4,1],['ring1','Ring',4,3],['stiefel','Stiefel',5,1],['ring2','Ring',5,3]];
+const KIND={waffe:'Nahkampfwaffe',fern:'Fernkampfwaffe',ruestung:'Rüstung',sonst:'Gegenstand'};
+const ORT={koerper:'Am Körper',rucksack:'Rucksack',lager:'Lager / Reittier'};
+/* Gewicht in Stein; Werte als Ausgangspunkt, bitte mit dem Regelwerk abgleichen */
+const ICAT=[
+ {kind:'waffe',name:'Dolch',kt:'Dolche',tp:'1W6+1',ss:14,atm:0,pam:-1,rw:'kurz',gew:.5},
+ {kind:'waffe',name:'Kurzschwert',kt:'Schwerter',tp:'1W6+2',ss:15,atm:0,pam:0,rw:'kurz',gew:1},
+ {kind:'waffe',name:'Säbel',kt:'Schwerter',tp:'1W6+3',ss:15,atm:0,pam:0,rw:'mittel',gew:1},
+ {kind:'waffe',name:'Langschwert',kt:'Schwerter',tp:'1W6+4',ss:15,atm:0,pam:0,rw:'mittel',gew:1.5},
+ {kind:'waffe',name:'Rapier',kt:'Fechtwaffen',tp:'1W6+3',ss:15,atm:1,pam:1,rw:'mittel',gew:1},
+ {kind:'waffe',name:'Knüppel',kt:'Hiebwaffen',tp:'1W6+2',ss:15,atm:0,pam:-2,rw:'mittel',gew:1},
+ {kind:'waffe',name:'Streitaxt',kt:'Hiebwaffen',tp:'1W6+4',ss:15,atm:0,pam:-1,rw:'mittel',gew:1.5},
+ {kind:'waffe',name:'Streitkolben',kt:'Hiebwaffen',tp:'1W6+4',ss:14,atm:0,pam:-1,rw:'mittel',gew:1.5},
+ {kind:'waffe',name:'Morgenstern',kt:'Kettenwaffen',tp:'1W6+5',ss:14,atm:0,pam:0,rw:'mittel',gew:2},
+ {kind:'waffe',name:'Kampfstab',kt:'Stangenwaffen',tp:'1W6+2',ss:16,atm:0,pam:2,rw:'lang',gew:1.5},
+ {kind:'waffe',name:'Speer',kt:'Stangenwaffen',tp:'1W6+4',ss:15,atm:0,pam:0,rw:'lang',gew:1.5},
+ {kind:'waffe',name:'Hellebarde',kt:'Stangenwaffen',tp:'1W6+6',ss:15,atm:0,pam:-1,rw:'lang',gew:3},
+ {kind:'waffe',name:'Zweihänder',kt:'Zweihandschwerter',tp:'2W6+4',ss:14,atm:0,pam:-3,rw:'lang',gew:3},
+ {kind:'waffe',name:'Barbarenstreitaxt',kt:'Zweihandhiebwaffen',tp:'2W6+4',ss:13,atm:0,pam:-4,rw:'mittel',gew:3},
+ {kind:'waffe',name:'Holzschild',kt:'Schilde',tp:'1W6',ss:16,atm:-1,pam:1,rw:'kurz',gew:3},
+ {kind:'waffe',name:'Großschild',kt:'Schilde',tp:'1W6+1',ss:16,atm:-2,pam:3,rw:'kurz',gew:5},
+ {kind:'fern',name:'Kurzbogen',kt:'Bögen',tp:'1W6+4',lz:1,rwf:'10/50/80',gew:.5},
+ {kind:'fern',name:'Langbogen',kt:'Bögen',tp:'1W6+8',lz:2,rwf:'20/100/160',gew:1},
+ {kind:'fern',name:'Leichte Armbrust',kt:'Armbrüste',tp:'1W6+6',lz:8,rwf:'10/50/80',gew:2.5},
+ {kind:'fern',name:'Wurfmesser',kt:'Wurfwaffen',tp:'1W6',lz:1,rwf:'2/10/15',gew:.3},
+ {kind:'fern',name:'Wurfspeer',kt:'Wurfwaffen',tp:'1W6+3',lz:2,rwf:'5/25/40',gew:1.5},
+ {kind:'fern',name:'Schleuder',kt:'Schleudern',tp:'1W6+2',lz:2,rwf:'5/25/40',gew:.2},
+ {kind:'ruestung',name:'Normale Kleidung',rs:0,be:0,gew:1},
+ {kind:'ruestung',name:'Stoffrüstung',rs:1,be:0,gew:3},
+ {kind:'ruestung',name:'Lederrüstung',rs:3,be:1,gew:6,zus:'−1 GS, −1 INI'},
+ {kind:'ruestung',name:'Kettenhemd',rs:4,be:2,gew:6.5},
+ {kind:'ruestung',name:'Schuppenpanzer',rs:5,be:3,gew:12},
+ {kind:'ruestung',name:'Plattenrüstung',rs:6,be:3,gew:14,zus:'−1 GS, −1 INI'},
+ {kind:'sonst',name:'Rucksack',gew:1},{kind:'sonst',name:'Seil (10 Schritt)',gew:1.5},{kind:'sonst',name:'Fackel',gew:.5},
+ {kind:'sonst',name:'Laterne',gew:1},{kind:'sonst',name:'Zunderkästchen',gew:.1},{kind:'sonst',name:'Wasserschlauch',gew:1},
+ {kind:'sonst',name:'Proviant (Tagesration)',gew:.5},{kind:'sonst',name:'Decke',gew:1},{kind:'sonst',name:'Heiltrank',gew:.1},
+ {kind:'sonst',name:'Kletterhaken',gew:.3},{kind:'sonst',name:'Helm',gew:1.5},{kind:'sonst',name:'Lederhandschuhe',gew:.2},
+ {kind:'sonst',name:'Reisestiefel',gew:1},{kind:'sonst',name:'Umhang',gew:1},{kind:'sonst',name:'Amulett',gew:0},{kind:'sonst',name:'Ring',gew:0},
+ {kind:'sonst',name:'Schreibzeug',gew:.3},{kind:'sonst',name:'Verbandszeug',gew:.2}];
+const IC={
+ die:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9z"/><path d="M12 2.5V8m0 0 8.5-.5M12 8 3.5 7.5M12 8l5 8.5H7z"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
+ del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>',
+ grip:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>'};
+const SIL='<svg viewBox="0 0 100 130" fill="currentColor" aria-hidden="true"><circle cx="50" cy="34" r="19"/><path d="M12 130c0-32 15-54 38-54s38 22 38 54z"/></svg>';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const fmt=n=>String(Math.round(n*100)/100).replace('.',',');
+const sgn=n=>n>0?'+'+n:n<0?'−'+(-n):'±0';
+const rnd=n=>1+Math.floor(Math.random()*n);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ROM=['0','I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(l)}</option>`;
+const KEY='dsa5-heldendokument-v1';
+let S,C,tab='held',sel=null,PR=null,FORM=null,CONF=null,Q='',DL=null;
+
+function neuHeld(){return{v:1,name:'',spieler:'',spezies:'Mensch',spWahl:{plus:'',minus:''},kultur:'',profession:'',grad:2,
+ geschlecht:'',alter:'',groesse:'',gewicht:'',haar:'',augen:'',sozial:'',titel:'',notizen:'',bild:'',tradition:'',kirche:'',
+ eig:Object.fromEntries(EIG.map(e=>[e,8])),tal:{},kt:{},vor:[],nach:[],sf:[],zauber:[],tricks:[],
+ apLog:[],apManuell:0,modus:'erschaffung',frei:false,leitAsp:'KL',leitKap:'MU',
+ zukauf:{le:0,ae:0,ke:0},res:{le:null,ae:null,ke:null,schip:null},zust:{bet:0,fur:0,par:0,ver:0,schmerzPlus:0},
+ items:[],slots:{},geld:{D:0,S:0,H:0,K:0}}}
+
+function beispiel(){const h=neuHeld();
+ Object.assign(h,{name:'Alara Sternwind',spezies:'Halbelf',spWahl:{plus:'IN',minus:''},kultur:'Mittelreich',profession:'Gildenmagierin',grad:2,
+ geschlecht:'weiblich',alter:'24',groesse:'1,74 Schritt',gewicht:'58 Stein',haar:'silberblond',augen:'grau',sozial:'frei',tradition:'Gildenmagierin (Akademie zu Punin)',leitAsp:'KL',
+ notizen:'Beispielheldin – mit „Neu“ beginnst du einen leeren Helden.\nSucht in alten Archiven nach Spuren ihres elfischen Vaters.'});
+ Object.assign(h.eig,{MU:12,KL:14,IN:13,CH:13,FF:12,GE:12,KO:12,KK:10});
+ h.tal={'Magiekunde':10,'Sphärenkunde':6,'Geschichtswissen':6,'Rechnen':5,'Götter & Kulte':4,'Sagen & Legenden':5,'Sinnesschärfe':5,'Selbstbeherrschung':4,
+  'Willenskraft':5,'Menschenkenntnis':4,'Etikette':5,'Überreden':3,'Alchimie':4,'Pflanzenkunde':3,'Heilkunde Wunden':2,'Körperbeherrschung':3,'Schwimmen':2,
+  'Klettern':2,'Orientierung':3,'Sternkunde':4,'Geographie':4,'Brett- & Glücksspiel':2};
+ h.kt={'Stangenwaffen':10,'Dolche':8};
+ h.vor=[{id:'zauberer',stufe:1},{id:'hoheAK',stufe:2}];
+ h.nach=[{id:'verpflicht',stufe:1,d:'Akademie zu Punin'},{id:'schlEig',stufe:1,ap:5,d:'Neugier'}];
+ h.sf=[{t:'Sprache',n:'Muttersprache (Kultur)',stufe:3,d:'Garethi'},{t:'Sprache',n:'Sprache',stufe:2,d:'Bosparano'},{t:'Schrift',n:'Schrift',stufe:1,ap:2,d:'Kusliker Zeichen'}];
+ const z=n=>{const c=ZAU.find(x=>x.n===n);return{n:c.n,p:[...c.p],k:c.k,m:c.m,c:c.c,r:c.r,d:c.d,art:'Zauber',fw:0,notiz:''}};
+ h.zauber=[['Analys Arkanstruktur',7],['Odem Arcanum',8],['Ignifaxius',6],['Balsam Salabunde',6],['Armatrutz',5],['Flim Flam',4],['Gardianum',5]].map(([n,fw])=>({...z(n),fw}));
+ h.tricks=['Feuerfinger','Signatur'];
+ const it=(n,x={})=>({id:uid(),anz:1,ort:'rucksack',notiz:'',...ICAT.find(c=>c.name===n),...x});
+ const stab=it('Kampfstab',{name:'Magierstab',ort:'koerper',notiz:'Mit Stabzauber gebunden'}),robe=it('Normale Kleidung',{name:'Reiserobe',ort:'koerper'}),am=it('Amulett',{name:'Mondsilber-Amulett',ort:'koerper'});
+ h.items=[stab,robe,am,it('Dolch',{ort:'koerper'}),it('Rucksack',{ort:'koerper'}),it('Proviant (Tagesration)',{anz:3}),it('Heiltrank',{anz:2}),it('Schreibzeug'),it('Zunderkästchen'),it('Decke')];
+ h.slots={rechts:stab.id,ruestung:robe.id,hals:am.id};
+ h.geld={D:3,S:14,H:6,K:0};h.res={le:24,ae:null,ke:null,schip:null};
+ return h}
+
+const ktv=n=>S.kt[n]??6;
+const sfCat=x=>SFK.find(c=>c.n===x.n);
+const sfAp=x=>{const c=sfCat(x);return c&&c.ap!=null?c.ap*(x.stufe||1):(+x.ap||0)};
+const vCat=(key,v)=>(key==='vor'?VORT:NACHT).find(c=>c.id===v.id)||{n:v.id,frei:1};
+const vAp=(key,v)=>{const c=vCat(key,v);return c.frei?(+v.ap||0):c.ap*(v.stufe||1)};
+
+function calc(){
+ const sp=SPEZ[S.spezies]||SPEZ.Mensch,g=GRADE[S.grad]||GRADE[2],R=Math.round;
+ const mod={};EIG.forEach(e=>mod[e]=sp.fix[e]||0);
+ if(sp.plus&&EIG.includes(S.spWahl.plus))mod[S.spWahl.plus]+=1;
+ if(sp.minus&&sp.minus.includes(S.spWahl.minus))mod[S.spWahl.minus]-=2;
+ const E={};EIG.forEach(e=>E[e]=S.eig[e]+mod[e]);
+ const st=id=>[...S.vor,...S.nach].filter(v=>v.id===id).reduce((a,v)=>a+(v.stufe||1),0);
+ const sfSt=n=>S.sf.filter(x=>x.n===n).reduce((a,x)=>a+(x.stufe||1),0);
+ const zauberer=!!sp.zauberer||st('zauberer')>0,geweiht=st('geweihter')>0;
+ const zk0=S.zukauf||{},le=sp.le+2*E.KO+st('hoheLK')-st('niedrigeLK')+(+zk0.le||0);
+ const ae=zauberer?20+E[S.leitAsp]+st('hoheAK')-st('niedrigeAK')+(+zk0.ae||0):0;
+ const ke=geweiht?20+E[S.leitKap]+st('hoheKaK')-st('niedrigeKaK')+(+zk0.ke||0):0;
+ const sk=sp.sk+R((E.MU+E.KL+E.IN)/6)+st('hoheSK')-st('niedrigeSK');
+ const zk=sp.zk+R((2*E.KO+E.KK)/6)+st('hoheZK')-st('niedrigeZK');
+ const aw=R(E.GE/2)+sfSt('Verbessertes Ausweichen'),ini=R((E.MU+E.GE)/2)+sfSt('Kampfreflexe');
+ const gs=sp.gs+st('flink')-st('behaebig'),ws=R(E.KO/2),schip=Math.max(0,3+st('glueck')-st('pech')),tk=E.KK*2;
+ const ap={sp:sp.ap,E:EIG.reduce((a,e)=>a+sumCost('E',8,S.eig[e]),0),T:TAL.reduce((a,t)=>a+sumCost(t.k,0,S.tal[t.n]||0),0),
+  K:KT.reduce((a,k)=>a+sumCost(k.k,6,ktv(k.n)),0),Z:S.zauber.reduce((a,z)=>a+FAK[z.k]+sumCost(z.k,0,z.fw||0),0)+S.tricks.length,
+  V:S.vor.reduce((a,v)=>a+vAp('vor',v),0),N:S.nach.reduce((a,v)=>a+vAp('nach',v),0),S:S.sf.reduce((a,x)=>a+sfAp(x),0),M:+S.apManuell||0,ZK:['le','ae','ke'].reduce((a,k)=>a+sumCost('D',0,+zk0[k]||0),0)};
+ ap.spent=ap.sp+ap.E+ap.T+ap.K+ap.Z+ap.V-ap.N+ap.S+ap.M+ap.ZK;ap.erh=S.apLog.reduce((a,x)=>a+(+x.ap||0),0);ap.total=g.ap+ap.erh;ap.avail=ap.total-ap.spent;
+ const eq=new Set(Object.values(S.slots).filter(Boolean));let gew=0,rs=0,be=0;
+ for(const it of S.items){const on=eq.has(it.id);if(on||it.ort!=='lager')gew+=an(it)*(+it.gew||0);if(on&&it.kind==='ruestung'){rs+=+it.rs||0;be+=+it.be||0}}
+ const belR=Math.max(0,be-sfSt('Belastungsgewöhnung')),belG=gew>tk?Math.ceil((gew-tk)/4):0,bel=Math.min(4,belR+belG);
+ const mx={le,ae,ke,schip},cur=k=>S.res[k]==null?mx[k]:Math.min(S.res[k],mx[k]);
+ const leC=cur('le');let sch=0;
+ if(le>0){if(leC<=5)sch=4;else if(leC<=le/4)sch=3;else if(leC<=le/2)sch=2;else if(leC<=le*3/4)sch=1}
+ const schmerz=clamp(sch+(+S.zust.schmerzPlus||0),0,4);
+ const zus=(+S.zust.bet||0)+(+S.zust.fur||0)+(+S.zust.par||0)+(+S.zust.ver||0)+schmerz;
+ return{sp,g,mod,E,st,sfSt,zauberer,geweiht,le,ae,ke,sk,zk,aw,ini,gs,ws,schip,tk,ap,gew,rs,be,belR,belG,bel,sch,schmerz,zus,cur,eq};
+}
+
+function ktWerte(k){const v=ktv(k.n),E=C.E,lm=Math.max(...k.l.map(e=>E[e])),b=x=>Math.max(0,Math.floor((x-8)/3));
+ return{v,lm,at:v+b(k.fern?E.FF:E.MU),pa:k.pa?Math.ceil(v/2)+b(lm):null}}
+function parseTP(s){const m=/^\s*(\d*)\s*[wWdD]\s*(\d+)\s*([+\-−]\s*\d+)?\s*$/.exec(s||'');if(!m)return null;
+ return{n:+(m[1]||1),w:+m[2],z:m[3]?+m[3].replace(/\s/g,'').replace('−','-'):0}}
+function addTP(tp,b){const m=parseTP(tp);if(!m)return tp||'';const z=m.z+b;return`${m.n}W${m.w}${z?(z>0?'+':'')+z:''}`}
+function wWerte(it){const k=KT.find(x=>x.n===it.kt)||KT.find(x=>x.n==='Raufen'),w=ktWerte(k);
+ if(it.kind==='fern')return{k,at:w.at,pa:null,tp:it.tp||''};
+ const bonus=Math.max(0,w.lm-(+it.ss||99));
+ return{k,at:w.at+(+it.atm||0),pa:w.pa==null?null:w.pa+(+it.pam||0),tp:addTP(it.tp,bonus),bonus}}
+
+/* ---------- Steigern ---------- */
+const curV=(kind,key)=>kind==='zk'?(+S.zukauf[key]||0):kind==='eig'?S.eig[key]:kind==='tal'?(S.tal[key]||0):kind==='kt'?ktv(key):(S.zauber[key].fw||0);
+const catV=(kind,key)=>kind==='zk'?'D':kind==='eig'?'E':kind==='tal'?TAL.find(t=>t.n===key).k:kind==='kt'?KT.find(k=>k.n===key).k:S.zauber[key].k;
+const effV=(kind,key,v)=>kind==='eig'?v+C.mod[key]:v;
+function setV(kind,key,v){if(kind==='zk')S.zukauf[key]=v;else if(kind==='eig')S.eig[key]=v;else if(kind==='tal')S.tal[key]=v;else if(kind==='kt')S.kt[key]=v;else S.zauber[key].fw=v}
+const zkMax=k=>k==='le'?C.E.KO:k==='ae'?C.E[S.leitAsp]:C.E[S.leitKap];
+function limit(kind,key){const g=C.g,E=C.E,crea=S.modus==='erschaffung',mx=a=>Math.max(...a.map(e=>E[e]))+2;
+ if(kind==='zk'){const m=zkMax(key);return{max:m,w:`Höchstens ${m} Punkte zukaufen`}}
+ if(kind==='eig')return crea?{max:g.eig,w:`${g.n}: Eigenschaften höchstens ${g.eig}`}:{max:99};
+ const att=kind==='tal'?TAL.find(t=>t.n===key).p:kind==='kt'?KT.find(k=>k.n===key).l:S.zauber[key].p;
+ const cm=kind==='kt'?g.kt:g.fert;
+ if(crea)return{max:cm,w:`${g.n}: ${kind==='kt'?'Kampftechniken':'Fertigkeiten'} höchstens ${cm}`};
+ const m=mx(att);return{max:m,w:`Höchstwert ${m} (höchste ${kind==='kt'?'Leiteigenschaft':'Eigenschaft der Probe'} + 2)`}}
+function raise(kind,key){const v=curV(kind,key),cost=stepCost(catV(kind,key),v+1),L=limit(kind,key);
+ if(!S.frei){
+  if(effV(kind,key,v+1)>L.max)return toast(L.w);
+  if(kind==='eig'&&S.modus==='erschaffung'){const sum=EIG.reduce((a,e)=>a+C.E[e],0);if(sum+1>C.g.sum)return toast(`Eigenschaftssumme höchstens ${C.g.sum}`)}
+  if(cost>C.ap.avail)return toast(`Nicht genug AP: ${cost} nötig, ${C.ap.avail} frei`)}
+ setV(kind,key,v+1);commit()}
+function lower(kind,key){const v=curV(kind,key),min={eig:8,tal:0,kt:6,zau:0,zk:0}[kind];if(v>min){setV(kind,key,v-1);commit()}}
+const stp=(kind,key,val)=>`<span class="stp"><button data-a="lo" data-k="${kind}" data-x="${esc(key)}" aria-label="senken">−</button>${val===''?'':`<b>${val}</b>`}<button data-a="hi" data-k="${kind}" data-x="${esc(key)}" aria-label="steigern">+</button></span>`;
+const nxt=(kind,key)=>`+1: ${stepCost(catV(kind,key),curV(kind,key)+1)} AP`;
+
+/* ---------- Regelprüfung ---------- */
+function checks(){const W=[],g=C.g,E=C.E,crea=S.modus==='erschaffung',mx=a=>Math.max(...a.map(e=>E[e]))+2;
+ if(C.ap.avail<0)W.push(`${-C.ap.avail} AP mehr ausgegeben als vorhanden.`);
+ ['le','ae','ke'].forEach(k=>{const n=+S.zukauf[k]||0;if(n>zkMax(k))W.push(`${{le:'LeP',ae:'AsP',ke:'KaP'}[k]}: ${n} zugekauft, höchstens ${zkMax(k)}.`)});
+ if(C.sp.plus&&!S.spWahl.plus)W.push('Spezies: Eigenschaft für +1 wählen.');
+ if(C.sp.minus&&!C.sp.minus.includes(S.spWahl.minus))W.push(`Spezies: Eigenschaft für −2 wählen (${C.sp.minus.join(' oder ')}).`);
+ if(crea){EIG.forEach(e=>{if(E[e]>g.eig)W.push(`${e} ${E[e]} liegt über dem Maximum ${g.eig}.`)});
+  const sum=EIG.reduce((a,e)=>a+E[e],0);if(sum>g.sum)W.push(`Eigenschaftssumme ${sum} liegt über ${g.sum}.`);
+  TAL.forEach(t=>{const v=S.tal[t.n]||0;if(v>g.fert)W.push(`${t.n} ${v} liegt über ${g.fert}.`)});
+  KT.forEach(k=>{if(ktv(k.n)>g.kt)W.push(`${k.n} ${ktv(k.n)} liegt über ${g.kt}.`)});
+  S.zauber.forEach(z=>{if((z.fw||0)>g.fert)W.push(`${z.n} ${z.fw} liegt über ${g.fert}.`)});
+  if(S.zauber.length>g.zau)W.push(`${S.zauber.length} Zauber/Liturgien – erlaubt sind ${g.zau}.`);
+  if(C.ap.V>80)W.push(`Vorteile kosten ${C.ap.V} AP (höchstens 80).`);if(C.ap.N>80)W.push(`Nachteile bringen ${C.ap.N} AP (höchstens 80).`)}
+ else{TAL.forEach(t=>{const v=S.tal[t.n]||0,m=mx(t.p);if(v>m)W.push(`${t.n} ${v} liegt über dem Höchstwert ${m}.`)});
+  KT.forEach(k=>{const v=ktv(k.n),m=mx(k.l);if(v>m)W.push(`${k.n} ${v} liegt über dem Höchstwert ${m}.`)});
+  S.zauber.forEach(z=>{const m=mx(z.p);if((z.fw||0)>m)W.push(`${z.n} ${z.fw} liegt über dem Höchstwert ${m}.`)})}
+ if(!C.zauberer&&(S.tricks.length||S.zauber.some(z=>z.art==='Zauber'||z.art==='Ritual')))W.push('Zauber vorhanden, aber kein Vorteil Zauberer.');
+ if(!C.geweiht&&S.zauber.some(z=>z.art==='Liturgie'||z.art==='Zeremonie'))W.push('Liturgien vorhanden, aber kein Vorteil Geweihter.');
+ return W}
+
+/* ---------- Kopf ---------- */
+function renderTop(){const a=C.ap.avail;
+ $('topRow').innerHTML=`<div class="hn"><h1>${esc(S.name||'Namenloser Held')}</h1><small>${esc([S.spezies,S.profession,C.g.n].filter(Boolean).join(' · '))}</small></div>
+ <span class="chip ${a<0?'neg':''}" title="Verfügbare Abenteuerpunkte"><span class="sm">AP frei</span><b>${a}</b><span class="sm">von ${C.ap.total}</span></span>
+ <div class="seg" role="group" aria-label="Modus"><button data-a="modus" data-x="erschaffung" class="${S.modus==='erschaffung'?'on':''}">Erschaffung</button><button data-a="modus" data-x="spiel" class="${S.modus==='spiel'?'on':''}">Spiel</button></div>
+ <div class="row"><button class="tb" data-a="neu">Neu</button><button class="tb" data-a="laden">Laden</button><button class="tb" data-a="speichern">Speichern</button></div>`;
+ document.querySelectorAll('#tabs a').forEach(x=>x.classList.toggle('on',x.dataset.t===tab))}
+
+/* ---------- Tab 1: Held ---------- */
+const inp=(l,k,w='')=>`<label class="f ${w}">${l}<input value="${esc(S[k])}" data-b="${k}"${k==='name'?' data-top':''}></label>`;
+const sv=(l,v,f='')=>`<div class="sv"><small>${l}</small><b>${v}</b>${f?`<small>${f}</small>`:''}</div>`;
+function resRow(k,lab,col){const max=C[k],c=C.cur(k),p=max>0?clamp(c/max*100,0,100):0;
+ return`<div class="rs" style="--c:var(${col})"><div class="lab">${lab}<span class="num">${c} / ${max}</span></div>
+ <div class="rb"><button class="ib" data-a="res" data-k="${k}" data-x="-1" aria-label="${lab} senken">−</button><input type="number" inputmode="numeric" value="${c}" data-b="res.${k}" data-n data-r aria-label="${lab} aktuell"><button class="ib" data-a="res" data-k="${k}" data-x="1" aria-label="${lab} erhöhen">+</button><button class="btn s" data-a="resfull" data-k="${k}">voll</button></div>
+ <div class="bar"><i style="width:${p}%"></i></div></div>`}
+function vHeld(){const sp=C.sp,E=C.E,ap=C.ap,W=checks();
+ const zrow=(k,l,v,auto)=>`<div><span>${l}${auto?` <span class="sm mut">${auto}</span>`:''}</span>${k?`<span class="stp"><button data-a="zu" data-k="${k}" data-x="-1" aria-label="${l} senken">−</button><b>${ROM[v]}</b><button data-a="zu" data-k="${k}" data-x="1" aria-label="${l} erhöhen">+</button></span>`:`<b class="cz">${ROM[v]}</b>`}</div>`;
+ const sum=EIG.reduce((a,e)=>a+E[e],0),crea=S.modus==='erschaffung';
+ return`<div class="g held"><div class="g" style="align-content:start">
+ <section class="card"><h2>Porträt</h2><div class="pic">${S.bild?`<img src="${esc(S.bild)}" alt="Porträt von ${esc(S.name)}">`:SIL}</div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-a="bild">${S.bild?'Bild ändern':'Bild einfügen'}</button>${S.bild?'<button class="btn d" data-a="bildweg">Entfernen</button>':''}</div></section>
+ <section class="card"><h2>Persönliches</h2><div class="fg">${inp('Name','name','w2')}
+  <label class="f">Spezies<select data-b="spezies" data-r>${Object.keys(SPEZ).map(o=>opt(o,o,S.spezies)).join('')}</select></label>
+  ${sp.plus?`<label class="f">Eigenschaft +1<select data-b="spWahl.plus" data-r><option value="">wählen …</option>${sp.plus.map(e=>opt(e,e,S.spWahl.plus)).join('')}</select></label>`:''}
+  ${sp.minus?`<label class="f">Eigenschaft −2<select data-b="spWahl.minus" data-r><option value="">wählen …</option>${sp.minus.map(e=>opt(e,e,S.spWahl.minus)).join('')}</select></label>`:''}
+  <label class="f w2">Erfahrungsgrad<select data-b="grad" data-n data-r>${GRADE.map((g,i)=>opt(i,`${g.n} (${g.ap} AP)`,S.grad)).join('')}</select></label>
+  ${inp('Kultur','kultur')}${inp('Profession','profession')}${inp('Geschlecht','geschlecht')}${inp('Alter','alter')}${inp('Größe','groesse')}${inp('Gewicht','gewicht')}${inp('Haarfarbe','haar')}${inp('Augenfarbe','augen')}${inp('Sozialstatus','sozial')}${inp('Titel','titel')}${inp('Spieler/in','spieler','w2')}</div>
+  <p class="hint">${esc(sp.auto)}. Spezies kostet ${sp.ap} AP. Kultur- und Professionspakete trägst du als Werte ein – die AP werden automatisch abgerechnet.</p></section></div>
+ <div class="g" style="align-content:start">
+ <section class="card"><h2>Lebenskraft &amp; Energien<span class="x"><button class="btn s" data-a="rast">Rast</button></span></h2><div class="res">
+  ${resRow('le','Lebensenergie','--le')}${C.zauberer?resRow('ae','Astralenergie','--ae'):''}${C.geweiht?resRow('ke','Karmaenergie','--ke'):''}
+  <div class="rs"><div class="lab">Schicksalspunkte<span class="num">${C.cur('schip')} / ${C.schip}</span></div><div class="pips">${Array.from({length:C.schip},(_,i)=>`<button class="${i<C.cur('schip')?'on':''}" data-a="schip" data-x="${i}" aria-label="Schicksalspunkt ${i+1}"></button>`).join('')}</div></div>
+  <div class="zs" style="margin-top:4px">${[['le','LeP zugekauft',1],['ae','AsP zugekauft',C.zauberer],['ke','KaP zugekauft',C.geweiht]].filter(x=>x[2]).map(([k,l])=>`<div><span>${l} <span class="sm mut">${nxt('zk',k)}</span></span>${stp('zk',k,+S.zukauf[k]||0)}</div>`).join('')}</div>
+  ${C.cur('le')<=0?'<p class="warn"><b>Lebensenergie 0 oder weniger:</b> Der Held ist kampfunfähig und schwebt in Lebensgefahr (siehe Regelwerk).</p>':''}</div></section>
+ <section class="card"><h2>Eigenschaften<span class="x">Summe ${sum}${crea?` / ${C.g.sum}`:''}</span></h2><div class="eg">${EIG.map(e=>`<div class="et"><span class="cz">${e}</span><small>${EIGN[e]}</small>
+  <button class="v" data-a="pe" data-x="${e}" title="Eigenschaftsprobe würfeln">${E[e]}</button><small>${C.mod[e]?sgn(C.mod[e])+' Spezies':'&nbsp;'}</small>${stp('eig',e,'')}<small>${nxt('eig',e)}</small></div>`).join('')}</div>
+  <p class="hint">Zahl antippen, um eine Eigenschaftsprobe zu würfeln.</p></section>
+ <section class="card"><h2>Grundwerte</h2><div class="sg">
+  ${sv('Lebensenergie',C.le,`${sp.le} + 2×KO`)}${sv('Astralenergie',C.zauberer?C.ae:'–',C.zauberer?'20 + '+S.leitAsp:'kein Zauberer')}${sv('Karmaenergie',C.geweiht?C.ke:'–',C.geweiht?'20 + '+S.leitKap:'kein Geweihter')}
+  ${sv('Seelenkraft',C.sk,'(MU+KL+IN)/6')}${sv('Zähigkeit',C.zk,'(KO+KO+KK)/6')}${sv('Ausweichen',C.aw,'GE/2')}${sv('Initiative',C.ini,'(MU+GE)/2')}
+  ${sv('Geschwindigkeit',C.gs,'Spezies')}${sv('Wundschwelle',C.ws,'KO/2')}${sv('Schicksalspunkte',C.schip,'3 ± Glück/Pech')}${sv('Tragkraft',C.tk+' Stein','KK × 2')}${sv('Rüstungsschutz',C.rs,'BE '+C.be)}</div></section>
+ <section class="card"><h2>Zustände<span class="x">Abzug auf Proben: ${C.zus?'−'+C.zus:'keiner'}</span></h2><div class="zs">
+  ${zrow('','Belastung',C.bel,`Rüstung ${C.belR}, Gewicht ${C.belG}`)}${zrow('schmerzPlus','Schmerz',C.schmerz,`aus LeP: ${ROM[C.sch]}`)}
+  ${zrow('bet','Betäubung',+S.zust.bet||0)}${zrow('fur','Furcht',+S.zust.fur||0)}${zrow('par','Paralyse',+S.zust.par||0)}${zrow('ver','Verwirrung',+S.zust.ver||0)}</div>
+  <p class="hint">Schmerz ergibt sich automatisch aus den Lebenspunkten (¾, ½, ¼, 5 LeP); mit +/− kannst du ihn zusätzlich anpassen. Belastung wirkt nur auf betroffene Fertigkeiten und den Kampf.</p></section>
+ <section class="card"><h2>Abenteuerpunkte</h2><ul class="lst">
+  <li><span>Erfahrungsgrad ${esc(C.g.n)}</span><span class="num">${C.g.ap}</span></li><li><span>Erhaltene AP</span><span class="num">${sgn(ap.erh)}</span></li>
+  <li><span>Spezies</span><span class="num">−${ap.sp}</span></li><li><span>Eigenschaften</span><span class="num">−${ap.E}</span></li><li><span>Fertigkeiten</span><span class="num">−${ap.T}</span></li>
+  <li><span>Kampftechniken</span><span class="num">−${ap.K}</span></li><li><span>Zauber, Liturgien &amp; Tricks</span><span class="num">−${ap.Z}</span></li>
+  <li><span>Vorteile</span><span class="num">−${ap.V}</span></li><li><span>Nachteile</span><span class="num">+${ap.N}</span></li><li><span>Sonderfertigkeiten</span><span class="num">−${ap.S}</span></li>
+  ${ap.ZK?`<li><span>Zugekaufte Energie</span><span class="num">−${ap.ZK}</span></li>`:''}
+  ${ap.M?`<li><span>Manuelle Korrektur</span><span class="num">${sgn(-ap.M)}</span></li>`:''}
+  <li><b>Verfügbar</b><b class="num ${ap.avail<0?'warn':''}">${ap.avail}</b></li></ul>
+  <h3>AP gutschreiben</h3><div class="row"><input id="apN" type="number" inputmode="numeric" placeholder="AP" style="width:90px"><input id="apG" placeholder="Abenteuer / Grund" style="flex:1 1 160px"><button class="btn p" data-a="apadd">Gutschreiben</button></div>
+  ${S.apLog.length?`<ul class="lst" style="margin-top:8px">${S.apLog.map((x,i)=>`<li><span>${esc(x.datum)} · ${esc(x.grund||'ohne Angabe')}</span><span class="row"><b class="num">${sgn(+x.ap)}</b><button class="ib" data-a="apdel" data-x="${i}" aria-label="Eintrag löschen">${IC.del}</button></span></li>`).join('')}</ul>`:''}
+  <div class="fg" style="margin-top:12px"><label class="f">Sonstige AP-Ausgaben<input type="number" value="${+S.apManuell||0}" data-b="apManuell" data-n data-r></label>
+  <label class="f" style="display:flex;align-items:center;gap:8px;align-self:end;min-height:44px"><input type="checkbox" style="width:22px;min-height:22px" data-b="frei" data-r ${S.frei?'checked':''}> Regeln nicht erzwingen</label></div></section>
+ <section class="card"><h2>Regelprüfung<span class="x">${crea?'Erschaffung':'Spiel'}</span></h2>${W.length?`<ul class="lst">${W.map(w=>`<li class="warn">${esc(w)}</li>`).join('')}</ul>`:'<p class="okc">Keine Regelverstöße gefunden.</p>'}
+  <p class="hint">${crea?`Erschaffung (${esc(C.g.n)}): Eigenschaften bis ${C.g.eig}, Fertigkeiten bis ${C.g.fert}, Kampftechniken bis ${C.g.kt}, bis zu ${C.g.zau} Zauber, Vor- und Nachteile je höchstens 80 AP.`:'Im Spiel gilt: Fertigkeiten, Zauber und Kampftechniken höchstens höchste beteiligte Eigenschaft + 2.'}</p></section>
+ <section class="card"><h2>Notizen</h2><textarea data-b="notizen" aria-label="Notizen">${esc(S.notizen)}</textarea></section>
+ </div></div>`}
+
+/* ---------- Tab 2: Ausrüstung ---------- */
+const an=it=>it.anz===''||it.anz==null?1:+it.anz;
+const slotOf=id=>(SLOTS.find(s=>S.slots[s[0]]===id)||[])[1];
+function wTable(){const ws=S.items.filter(i=>i.kind==='waffe'||i.kind==='fern');
+ if(!ws.length)return'<p class="mut">Noch keine Waffen – füge sie im Reiter Ausrüstung hinzu.</p>';
+ return`<div class="scroll"><table class="wt"><thead><tr><th>Waffe</th><th>Kampftechnik</th><th class="n">AT/FK</th><th class="n">PA</th><th class="n">TP</th><th>RW</th><th></th></tr></thead><tbody>${ws.map(it=>{const w=wWerte(it),s=slotOf(it.id);
+  return`<tr><td><b>${esc(it.name)}</b>${s?` <span class="badge">${esc(s)}</span>`:''}</td><td>${esc(it.kt)}</td><td class="n">${w.at}</td><td class="n">${w.pa??'–'}</td><td class="n">${esc(w.tp)}</td><td>${esc(it.kind==='fern'?it.rwf:it.rw)}${it.kind==='fern'?` <span class="sm mut">LZ ${esc(it.lz)}</span>`:''}</td>
+  <td class="n"><button class="btn s" data-a="pw" data-x="${it.id}">Angriff</button> <button class="btn s" data-a="dmg" data-x="${it.id}">Schaden</button></td></tr>`}).join('')}</tbody></table></div>
+  <p class="hint">TP enthalten den Schadensbonus: je Punkt der Leiteigenschaft über der Schadensschwelle +1.</p>`}
+function vAus(){const zu=Object.keys(ORT),tot=(+S.geld.D||0)*10+(+S.geld.S||0)+(+S.geld.H||0)/10+(+S.geld.K||0)/100;
+ const isEq=id=>C.eq.has(id),grp=o=>S.items.map((it,i)=>[it,i]).filter(([it])=>(isEq(it.id)?'koerper':it.ort)===o);
+ const pct=C.tk?clamp(C.gew/C.tk*100,0,100):100;
+ return`<div class="g g2"><section class="card"><h2>Am Körper</h2><div class="doll">${SLOTS.map(([id,lab,r,c])=>{const it=S.items.find(i=>i.id===S.slots[id]);
+  return`<div class="slot ${it?'f':''} ${sel?'tgt':''}" data-slot="${id}" data-a="slot" data-x="${id}" style="grid-row:${r};grid-column:${c}" role="button" tabindex="0"><small>${lab}</small>${it?`<span>${esc(it.name)}</span>${it.kind==='ruestung'?`<span class="sm mut">RS ${+it.rs||0} · BE ${+it.be||0}</span>`:''}`:'<span class="sm mut">frei</span>'}</div>`}).join('')}
+  <div class="dpic">${S.bild?`<img src="${esc(S.bild)}" alt="">`:SIL}</div></div>
+  <p class="hint">${sel?'<b>Jetzt ein Feld antippen</b>, um den gewählten Gegenstand anzulegen.':'Gegenstand am Punkte-Griff auf ein Feld ziehen – oder Gegenstand antippen und dann das Feld. Belegtes Feld antippen zum Ablegen.'}</p></section>
+ <section class="card drop" data-slot="__ab"><h2>Inventar<span class="x">${S.items.length} Gegenstände</span></h2>
+  ${zu.map(o=>{const L=grp(o),w=L.reduce((a,[it])=>a+an(it)*(+it.gew||0),0);return`<h3>${ORT[o]} <span class="mut sm">· ${fmt(w)} Stein${o==='lager'?' (zählt nicht)':''}</span></h3>${L.length?L.map(([it,i])=>{const s=slotOf(it.id);
+   return`<div class="it ${sel===it.id?'sel':''}"><span class="grip" data-x="${it.id}" title="Ziehen">${IC.grip}</span><button class="nm" data-a="isel" data-x="${it.id}">${esc(it.name)}${an(it)!==1?' ×'+an(it):''}<small>${KIND[it.kind]} · ${fmt(an(it)*(+it.gew||0))} Stein${s?' · angelegt: '+esc(s):''}</small></button>
+   <select data-b="items.${i}.ort" data-r aria-label="Aufbewahrung" ${s?'disabled':''}>${zu.map(x=>opt(x,ORT[x],s?'koerper':it.ort)).join('')}</select><button class="ib" data-a="iedit" data-x="${it.id}" aria-label="Bearbeiten">${IC.edit}</button></div>`}).join(''):'<p class="sm mut">leer</p>'}`}).join('')}
+  <h3>Hinzufügen</h3><div class="row"><select id="icat" style="flex:1 1 200px" aria-label="Katalog">${Object.keys(KIND).map(k=>`<optgroup label="${KIND[k]}">${ICAT.map((c,i)=>c.kind===k?`<option value="${i}">${esc(c.name)}</option>`:'').join('')}</optgroup>`).join('')}</select><button class="btn p" data-a="iadd">Hinzufügen</button></div>
+  <div class="row" style="margin-top:8px"><span class="sm mut">Eigener Eintrag:</span>${Object.entries(KIND).map(([k,l])=>`<button class="btn s" data-a="inew" data-x="${k}">${l}</button>`).join('')}</div></section></div>
+ <div class="g" style="margin-top:16px"><section class="card"><h2>Waffen</h2>${wTable()}</section></div>
+ <div class="g g2" style="margin-top:16px"><section class="card"><h2>Last &amp; Rüstung</h2>
+  <div class="row" style="justify-content:space-between"><span>Getragen</span><b class="num">${fmt(C.gew)} / ${C.tk} Stein</b></div><div class="meter"><i class="${C.gew>C.tk?'o':''}" style="width:${pct}%"></i></div>
+  <div class="sg" style="margin-top:10px">${sv('Rüstungsschutz',C.rs)}${sv('Belastung (BE)',C.be)}${sv('Belastung gesamt',ROM[C.bel],`Rüstung ${C.belR} + Gewicht ${C.belG}`)}</div>
+  ${S.items.filter(i=>C.eq.has(i.id)&&i.kind==='ruestung'&&i.zus).map(i=>`<p class="hint">${esc(i.name)}: ${esc(i.zus)}</p>`).join('')}
+  <p class="hint">Je angefangene 4 Stein über der Tragkraft: eine Stufe Belastung. Belastungsgewöhnung senkt die Belastung aus Rüstung.</p></section>
+ <section class="card"><h2>Geldbeutel<span class="x">${fmt(tot)} Silbertaler</span></h2><div class="geld">
+  ${[['D','Dukaten'],['S','Silbertaler'],['H','Heller'],['K','Kreuzer']].map(([k,l])=>`<label class="f">${l}<input type="number" inputmode="numeric" value="${+S.geld[k]||0}" data-b="geld.${k}" data-n data-r></label>`).join('')}</div>
+  <p class="hint">1 Dukat = 10 Silbertaler = 100 Heller = 1000 Kreuzer</p></section></div>`}
+
+/* ---------- Tab 3: Fertigkeiten ---------- */
+function vFert(){const bel=C.bel;
+ return`<div class="row" style="justify-content:space-between;margin-bottom:14px"><input id="q" class="srch" type="search" placeholder="Fertigkeit suchen …" aria-label="Fertigkeit suchen">
+ <span class="sm mut">Name antippen = Probe würfeln · aktueller Abzug: ${C.zus?'−'+C.zus:'keiner'}${bel?` (Belastung zusätzlich −${bel})`:''}</span></div>
+ <div class="g g2">${TALG.map(g=>{const L=TAL.filter(t=>t.g===g),ap=L.reduce((a,t)=>a+sumCost(t.k,0,S.tal[t.n]||0),0);
+  return`<section class="card" data-grp><h2>${TALGN[g]}<span class="x">${ap} AP</span></h2>${L.map(t=>{const v=S.tal[t.n]||0;
+   return`<div class="tr" data-n="${esc(t.n.toLowerCase())}"><div><button class="tn" data-a="pt" data-x="${esc(t.n)}">${esc(t.n)}</button><div class="pr">${t.p.join('/')} · ${t.p.map(e=>C.E[e]).join('/')}${t.bel?' · Belastung':''}</div></div>
+   <span class="badge" title="Steigerungsfaktor">${t.k}</span>${stp('tal',t.n,v)}<span class="cost">${nxt('tal',t.n)}</span></div>`}).join('')}</section>`}).join('')}</div>`}
+function filt(q){q=q.trim().toLowerCase();document.querySelectorAll('.tr[data-n]').forEach(r=>r.hidden=!!q&&!r.dataset.n.includes(q));
+ document.querySelectorAll('[data-grp]').forEach(c=>c.hidden=!c.querySelector('.tr[data-n]:not([hidden])'))}
+
+/* ---------- Tab 4: Kampftechniken ---------- */
+function rowK(k){const w=ktWerte(k);
+ return`<div class="tr kt"><div><b>${k.n}</b><div class="pr">${k.l.join('/')} ${k.l.map(e=>C.E[e]).join('/')}</div></div><span class="badge" title="Steigerungsfaktor">${k.k}</span>${stp('kt',k.n,w.v)}
+ <span class="avs"><button class="av" data-a="pk" data-k="at" data-x="${k.n}"><small>${k.fern?'FK':'AT'}</small><b>${w.at}</b></button>${k.pa?`<button class="av" data-a="pk" data-k="pa" data-x="${k.n}"><small>PA</small><b>${w.pa}</b></button>`:''}</span><span class="cost">${nxt('kt',k.n)}</span></div>`}
+function vKampf(){const m=C.zus+C.bel;
+ return`<div class="g g2"><section class="card"><h2>Kampfgrundwerte</h2><div class="sg">${sv('Initiative',C.ini,'+ 1W6')}${sv('Ausweichen',C.aw)}${sv('Rüstungsschutz',C.rs)}${sv('Wundschwelle',C.ws)}${sv('Belastung',ROM[C.bel])}${sv('Abzug gesamt',m?'−'+m:'0','Zustände + Belastung')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn" data-a="pini">${IC.die} Initiative</button><button class="btn" data-a="paw">${IC.die} Ausweichen</button></div>
+  <p class="hint">AT = KtW + 1 je 3 Punkte MU über 8 · FK = KtW + 1 je 3 Punkte FF über 8 · PA = KtW/2 (aufgerundet) + 1 je 3 Punkte der Leiteigenschaft über 8. Kampftechniken beginnen bei 6.</p></section>
+ <section class="card"><h2>Waffen</h2>${wTable()}</section>
+ <section class="card"><h2>Nahkampf</h2>${KT.filter(k=>!k.fern).map(rowK).join('')}</section>
+ <section class="card"><h2>Fernkampf</h2>${KT.filter(k=>k.fern).map(rowK).join('')}</section></div>`}
+
+/* ---------- Tab 5: Vor- & Nachteile, Sonderfertigkeiten ---------- */
+function vList(key,lab){const arr=S[key],cat=key==='vor'?VORT:NACHT,sum=key==='vor'?C.ap.V:C.ap.N,crea=S.modus==='erschaffung';
+ return`<section class="card"><h2>${lab}<span class="x ${crea&&sum>80?'warn':''}">${key==='vor'?'kosten':'bringen'} ${sum} AP${crea?' · max. 80':''}</span></h2>
+ ${arr.length?arr.map((v,i)=>{const c=vCat(key,v);
+  return`<div class="tr" style="grid-template-columns:minmax(0,1fr) auto auto"><div><b>${esc(c.n)}${c.max>1?' '+ROM[v.stufe||1]:''}</b>${c.fx?`<div class="pr">${esc(c.fx)}</div>`:''}
+  ${c.d?`<input style="min-height:38px;margin-top:4px;font-size:15px" placeholder="${esc(c.d)}" value="${esc(v.d||'')}" data-b="${key}.${i}.d" aria-label="${esc(c.d)}">`:''}</div>
+  <div class="row">${c.max>1?`<span class="stp"><button data-a="vst" data-k="${key}" data-x="${i}" data-d="-1" aria-label="Stufe senken">−</button><b>${ROM[v.stufe||1]}</b><button data-a="vst" data-k="${key}" data-x="${i}" data-d="1" aria-label="Stufe erhöhen">+</button></span>`:''}
+  ${c.frei?`<label class="sm mut">AP <input type="number" style="width:76px;min-height:38px" value="${+v.ap||0}" data-b="${key}.${i}.ap" data-n data-r></label>`:`<span class="num">${vAp(key,v)} AP</span>`}</div>
+  <button class="ib" data-a="vdel" data-k="${key}" data-x="${i}" aria-label="Entfernen">${IC.del}</button></div>`}).join(''):'<p class="mut">Noch keine Einträge.</p>'}
+ <div class="row" style="margin-top:12px"><select id="sel-${key}" style="flex:1 1 220px" aria-label="${lab} auswählen">${cat.map(c=>`<option value="${c.id}">${esc(c.n)} – ${c.frei?'AP frei':c.ap+' AP'+(c.max>1?' je Stufe':'')}</option>`).join('')}</select><button class="btn p" data-a="vadd" data-k="${key}">Hinzufügen</button></div></section>`}
+function vVN(){
+ return`<div class="g g2">${vList('vor','Vorteile')}${vList('nach','Nachteile')}</div>
+ <div class="g" style="margin-top:16px"><section class="card"><h2>Sonderfertigkeiten, Sprachen &amp; Schriften<span class="x">${C.ap.S} AP</span></h2>
+ ${S.sf.length?S.sf.map((x,i)=>{const c=sfCat(x)||{max:1,ap:null};
+  return`<div class="tr" style="grid-template-columns:minmax(0,1fr) auto auto"><div><span class="badge">${esc(x.t)}</span> <b>${esc(x.n)}${c.max>1?' '+ROM[x.stufe||1]:''}</b>
+  <input style="min-height:38px;margin-top:4px;font-size:15px" placeholder="${x.t==='Sprache'||x.t==='Schrift'?'welche?':'Details'}" value="${esc(x.d||'')}" data-b="sf.${i}.d" aria-label="Details"></div>
+  <div class="row">${c.max>1?`<span class="stp"><button data-a="vst" data-k="sf" data-x="${i}" data-d="-1" aria-label="Stufe senken">−</button><b>${ROM[x.stufe||1]}</b><button data-a="vst" data-k="sf" data-x="${i}" data-d="1" aria-label="Stufe erhöhen">+</button></span>`:''}
+  ${c.ap==null?`<label class="sm mut">AP <input type="number" style="width:76px;min-height:38px" value="${+x.ap||0}" data-b="sf.${i}.ap" data-n data-r></label>`:`<span class="num">${sfAp(x)} AP</span>`}</div>
+  <button class="ib" data-a="vdel" data-k="sf" data-x="${i}" aria-label="Entfernen">${IC.del}</button></div>`}).join(''):'<p class="mut">Noch keine Sonderfertigkeiten.</p>'}
+ <div class="row" style="margin-top:12px"><select id="sel-sf" style="flex:1 1 220px" aria-label="Sonderfertigkeit auswählen">${['Sprache','Schrift','Allgemein','Kampf'].map(t=>`<optgroup label="${t}">${SFK.map((c,i)=>c.t===t?`<option value="${i}">${esc(c.n)} – ${c.ap==null?'AP frei':c.ap+' AP'+(c.max>1?' je Stufe':'')}</option>`:'').join('')}</optgroup>`).join('')}</select><button class="btn p" data-a="sfadd">Hinzufügen</button></div>
+ <p class="hint">Wirkung im Bogen: Kampfreflexe erhöhen die Initiative, Verbessertes Ausweichen das Ausweichen, Belastungsgewöhnung senkt die Belastung aus Rüstung. Kosten mit „AP frei“ trägst du laut Regelwerk selbst ein.</p></section></div>`}
+
+/* ---------- Tab 6: Zauber ---------- */
+function vZau(){const g=C.g,crea=S.modus==='erschaffung';
+ const row=(z,i)=>`<div class="tr"><div><button class="tn" data-a="pz" data-x="${i}">${esc(z.n)}</button> <span class="sm mut">${esc(z.art)}</span>
+  <div class="pr">${z.p.join('/')} · ${z.p.map(e=>C.E[e]).join('/')} · ${esc(z.m)} · ${esc(z.c)} · RW ${esc(z.r)} · ${esc(z.d)}</div></div>
+  <span class="badge" title="Steigerungsfaktor">${esc(z.k)}</span>${stp('zau',i,z.fw||0)}<span class="row" style="gap:6px;flex-wrap:nowrap"><span class="cost">${nxt('zau',i)}</span><button class="ib" data-a="zedit" data-x="${i}" aria-label="Bearbeiten">${IC.edit}</button></span></div>`;
+ const mag=S.zauber.map((z,i)=>[z,i]).filter(([z])=>z.art==='Zauber'||z.art==='Ritual'),lit=S.zauber.map((z,i)=>[z,i]).filter(([z])=>z.art==='Liturgie'||z.art==='Zeremonie');
+ return`${!C.zauberer&&!C.geweiht?'<section class="card" style="margin-bottom:16px"><p style="margin:0">Dein Held hat weder den Vorteil <b>Zauberer</b> noch <b>Geweihter</b>. Füge ihn unter Vor- &amp; Nachteile hinzu (Elfen sind automatisch Zauberer), dann erhält er Astral- bzw. Karmaenergie.</p></section>':''}
+ <div class="g g2"><section class="card"><h2>Magie</h2><div class="fg"><label class="f w2">Tradition<input value="${esc(S.tradition)}" data-b="tradition"></label>
+  <label class="f">Leiteigenschaft<select data-b="leitAsp" data-r>${['KL','IN','CH'].map(e=>opt(e,e,S.leitAsp)).join('')}</select></label></div>
+  <div class="sg" style="margin-top:10px">${sv('Astralenergie',C.zauberer?`${C.cur('ae')} / ${C.ae}`:'–')}${sv('Zauber',`${mag.length}`)}${sv('Zaubertricks',S.tricks.length)}</div></section>
+ <section class="card"><h2>Götterwirken</h2><div class="fg"><label class="f w2">Kirche / Gottheit<input value="${esc(S.kirche)}" data-b="kirche"></label>
+  <label class="f">Leiteigenschaft<select data-b="leitKap" data-r>${['MU','KL','IN','CH'].map(e=>opt(e,e,S.leitKap)).join('')}</select></label></div>
+  <div class="sg" style="margin-top:10px">${sv('Karmaenergie',C.geweiht?`${C.cur('ke')} / ${C.ke}`:'–')}${sv('Liturgien',lit.length)}</div></section></div>
+ <div class="g" style="margin-top:16px"><section class="card"><h2>Zauber &amp; Rituale<span class="x">${crea?`${S.zauber.length} / ${g.zau} erlaubt · `:''}Name antippen = Probe</span></h2>
+  ${mag.length?mag.map(([z,i])=>row(z,i)).join(''):'<p class="mut">Noch keine Zauber.</p>'}
+  ${lit.length?`<h3>Liturgien &amp; Zeremonien</h3>${lit.map(([z,i])=>row(z,i)).join('')}`:''}
+  <div class="row" style="margin-top:12px"><select id="zcat" style="flex:1 1 220px" aria-label="Zauber auswählen">${ZAU.map((z,i)=>`<option value="${i}">${esc(z.n)} (${z.p.join('/')}, ${z.k})</option>`).join('')}</select><button class="btn p" data-a="zadd">Lernen</button><button class="btn" data-a="znew">Eigener Zauber / Liturgie</button></div>
+  <p class="hint">Neu lernen kostet die Aktivierung (A 1, B 2, C 3, D 4 AP) bei Fertigkeitswert 0. Katalogwerte sind Ausgangswerte – mit dem Stift an dein Regelwerk anpassen.</p></section>
+ <section class="card"><h2>Zaubertricks<span class="x">je 1 AP</span></h2><div class="row">${S.tricks.length?S.tricks.map((t,i)=>`<span class="pill">${esc(t)}<button class="ib" style="width:32px;height:32px" data-a="tdel" data-x="${i}" aria-label="${esc(t)} entfernen">${IC.del}</button></span>`).join(''):'<span class="mut">Keine Zaubertricks.</span>'}</div>
+  <div class="row" style="margin-top:12px"><select id="tcat" style="flex:1 1 200px" aria-label="Zaubertrick auswählen">${TRICKS.map(t=>opt(t,t,'')).join('')}</select><button class="btn p" data-a="tadd">Hinzufügen</button></div></section></div>`}
+
+/* ---------- Dialoge ---------- */
+const dlg=$('dlg');
+function openDlg(){if(!dlg.open)dlg.showModal()}
+function closeDlg(){if(dlg.open)dlg.close();PR=null}
+function dlgSet(h,b,f){$('dlgH').textContent=h;$('dlgB').innerHTML=b;$('dlgF').innerHTML=f;openDlg()}
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
+function confirmDlg(text,yes,lab='Ja'){CONF=yes;dlgSet('Bitte bestätigen',`<p>${esc(text)}</p>`,`<button class="btn" data-a="dclose">Abbrechen</button><button class="btn p" data-a="cyes">${esc(lab)}</button>`)}
+function formDlg(title,fields,obj,onSave,onDel){FORM={fields,onSave,onDel};
+ dlgSet(title,`<div class="fg">${fields.map((f,i)=>{const v=obj[f.k]??'',id='ff'+i;
+  if(f.t==='sel')return`<label class="f ${f.w||''}">${f.l}<select id="${id}">${f.o.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return opt(a,b,v)}).join('')}</select></label>`;
+  if(f.t==='area')return`<label class="f" style="grid-column:1/-1">${f.l}<textarea id="${id}">${esc(v)}</textarea></label>`;
+  return`<label class="f ${f.w||''}">${f.l}<input id="${id}" ${f.t==='num'?'type="number" step="any" inputmode="decimal"':''} value="${esc(v)}"></label>`}).join('')}</div>`,
+ `${onDel?'<button class="btn d" data-a="fdel">Löschen</button>':''}<span class="sp"></span><button class="btn" data-a="dclose">Abbrechen</button><button class="btn p" data-a="fsave">Speichern</button>`)}
+function itemFields(kind){const f=[{k:'name',l:'Bezeichnung',w:'w2'},{k:'anz',l:'Anzahl',t:'num'},{k:'gew',l:'Gewicht (Stein)',t:'num'}];
+ const ko=KT.filter(k=>kind==='fern'?k.fern:!k.fern).map(k=>k.n);
+ if(kind==='waffe')f.push({k:'kt',l:'Kampftechnik',t:'sel',o:ko,w:'w2'},{k:'tp',l:'Trefferpunkte (z. B. 1W6+4)'},{k:'ss',l:'Schadensschwelle',t:'num'},{k:'atm',l:'AT-Modifikator',t:'num'},{k:'pam',l:'PA-Modifikator',t:'num'},{k:'rw',l:'Reichweite',t:'sel',o:['kurz','mittel','lang']});
+ if(kind==='fern')f.push({k:'kt',l:'Kampftechnik',t:'sel',o:ko,w:'w2'},{k:'tp',l:'Trefferpunkte'},{k:'lz',l:'Ladezeit (Aktionen)',t:'num'},{k:'rwf',l:'Reichweite (nah/mittel/weit)'},{k:'mun',l:'Munition'});
+ if(kind==='ruestung')f.push({k:'rs',l:'Rüstungsschutz',t:'num'},{k:'be',l:'Belastung',t:'num'},{k:'zus',l:'Zusätzliche Abzüge',w:'w2'});
+ f.push({k:'ort',l:'Aufbewahrung',t:'sel',o:Object.entries(ORT),w:'w2'},{k:'notiz',l:'Notiz',t:'area'});return f}
+const ZF=[{k:'n',l:'Name',w:'w2'},{k:'art',l:'Art',t:'sel',o:['Zauber','Ritual','Liturgie','Zeremonie']},{k:'k',l:'Steigerungsfaktor',t:'sel',o:['A','B','C','D']},
+ {k:'p0',l:'Probe 1',t:'sel',o:EIG},{k:'p1',l:'Probe 2',t:'sel',o:EIG},{k:'p2',l:'Probe 3',t:'sel',o:EIG},{k:'m',l:'Merkmal / Aspekt'},{k:'c',l:'Kosten'},
+ {k:'r',l:'Reichweite'},{k:'d',l:'Wirkungsdauer'},{k:'notiz',l:'Notiz',t:'area'}];
+const zIn=z=>({...z,p0:z.p[0],p1:z.p[1],p2:z.p[2]}),zOut=o=>{const{p0,p1,p2,...r}=o;return{...r,p:[p0,p1,p2]}};
+
+/* Probenwürfel */
+function openProbe(cfg){PR={mod:0,apply:true,res:'',...cfg};drawProbe()}
+const abzug=()=>PR.apply?C.zus+(PR.bel?C.bel:0):0;
+function drawProbe(){const z=C.zus+(PR.bel?C.bel:0),m=PR.mod-abzug();let tg='';
+ if(PR.typ==='3w20')tg=PR.p.map(e=>`<span>${e} ${C.E[e]}${m?` → <b>${C.E[e]+m}</b>`:''}</span>`).join('')+`<span>FW ${PR.fw}</span>`;
+ if(PR.typ==='1w20')tg=`<span>Zielwert ${PR.ziel}${m?` → <b>${PR.ziel+m}</b>`:''}</span>`;
+ if(PR.typ==='ini')tg=`<span>Initiative ${C.ini} + 1W6</span>`;if(PR.typ==='dmg')tg=`<span>Trefferpunkte ${esc(PR.tp)}</span>`;
+ const ctl=PR.typ==='3w20'||PR.typ==='1w20'?`<div class="row" style="justify-content:center"><span>Erleichterung / Erschwernis</span><span class="stp"><button data-a="pm" data-x="-1" aria-label="erschweren">−</button><b>${sgn(PR.mod)}</b><button data-a="pm" data-x="1" aria-label="erleichtern">+</button></span></div>
+  ${z?`<label class="row" style="justify-content:center;margin-top:8px"><input type="checkbox" id="papply" style="width:22px;min-height:22px" ${PR.apply?'checked':''}> Zustände${PR.bel&&C.bel?' &amp; Belastung':''} anwenden (−${z})</label>`:''}`:'';
+ dlgSet(PR.title,`${ctl}<div class="tgts" style="margin-top:12px">${tg}</div><div id="pres">${PR.res}</div>`,
+  `${PR.tp&&PR.typ==='1w20'?'<button class="btn" data-a="pdmg">Schaden würfeln</button>':''}<span class="sp"></span><button class="btn" data-a="dclose">Schließen</button><button class="btn p" data-a="proll">${IC.die} Würfeln</button>`)}
+function rollTP(tp){const p=parseTP(tp);if(!p)return null;const ds=Array.from({length:p.n},()=>rnd(p.w));return{ds,p,sum:ds.reduce((a,b)=>a+b,0)+p.z}}
+const d20=(x,bad,lab)=>`<div><div class="die ${bad?'bad':''} ${x===1?'k':''}">${x}</div>${lab?`<span class="sm mut" style="display:block;text-align:center">${lab}</span>`:''}</div>`;
+function tpHtml(r){return r?`<div class="dice">${r.ds.map(x=>`<div class="die w6">${x}</div>`).join('')}</div><p class="rz">${r.sum} Trefferpunkte <span class="sm mut">(${r.ds.join('+')}${r.p.z?sgn(r.p.z).replace('±0',''):''})</span></p>`:'<p class="warn">Trefferpunkte nicht lesbar – Format z. B. 1W6+4.</p>'}
+function doRoll(){const m=PR.mod-abzug();let h='';
+ if(PR.typ==='3w20'){const d=[rnd(20),rnd(20),rnd(20)],need=PR.p.map(e=>C.E[e]+m);let fp=PR.fw;d.forEach((x,i)=>{if(x>need[i])fp-=x-need[i]});
+  const ones=d.filter(x=>x===1).length,tw=d.filter(x=>x===20).length;let ok=fp>=0,pre='';
+  if(ones>=2){ok=true;pre='Kritischer Erfolg! '}else if(tw>=2){ok=false;pre='Patzer! '}
+  const qs=ok?Math.min(6,Math.max(1,Math.ceil(Math.max(0,fp)/3))):0;
+  h=`<div class="dice">${d.map((x,i)=>d20(x,x>need[i],PR.p[i]+' '+need[i])).join('')}</div><p class="rz ${ok?'okc':'warn'}">${pre}${ok?`Gelungen – QS ${qs}${fp>=0?` <span class="sm">(${fp} FP übrig)</span>`:''}`:`Misslungen${fp<0?` <span class="sm">(${fp} FP)</span>`:''}`}</p>`}
+ else if(PR.typ==='1w20'){const ziel=PR.ziel+m,d=rnd(20);let t,ok;
+  if(d===1){const b=rnd(20);ok=true;t=b<=ziel?`Kritischer Erfolg! <span class="sm">(bestätigt mit ${b})</span>`:`Gelungen <span class="sm">(kritisch nicht bestätigt: ${b})</span>`;PR.krit=b<=ziel}
+  else if(d===20){const b=rnd(20);ok=false;t=b>ziel?`Patzer! <span class="sm">(bestätigt mit ${b})</span>`:`Misslungen <span class="sm">(Patzer nicht bestätigt: ${b})</span>`}
+  else{ok=d<=ziel;t=ok?'Gelungen':'Misslungen';PR.krit=false}
+  h=`<div class="dice">${d20(d,!ok,'Ziel '+ziel)}</div><p class="rz ${ok?'okc':'warn'}">${t}</p>`}
+ else if(PR.typ==='ini'){const w=rnd(6);h=`<div class="dice"><div class="die w6">${w}</div></div><p class="rz">Initiative ${C.ini+w}</p>`}
+ else if(PR.typ==='dmg')h=tpHtml(rollTP(PR.tp));
+ PR.res=h;$('pres').innerHTML=h}
+
+/* ---------- Aktionen ---------- */
+const ACT={
+ modus:x=>{S.modus=x;commit();toast(x==='spiel'?'Spielmodus: Steigern nach den Regeln für erfahrene Helden':'Erschaffungsmodus: Grenzen des Erfahrungsgrads gelten')},
+ dclose:()=>closeDlg(),cyes:()=>{closeDlg();CONF&&CONF()},
+ neu:()=>confirmDlg('Einen neuen, leeren Helden anlegen? Der aktuelle Held wird ersetzt – speichere ihn vorher als Datei.',()=>{S=neuHeld();sel=null;commit();toast('Neuer Held angelegt')},'Neuer Held'),
+ speichern:()=>{const j=JSON.stringify(S);dlgSet('Held speichern',`<p>Speichere deinen Helden als JSON-Datei. Falls der Download hier nicht klappt, kopiere den Text und füge ihn später unter „Laden“ wieder ein.</p><textarea id="jout" readonly style="font-size:13px;min-height:120px">${esc(j)}</textarea><p class="hint">Der Held wird zusätzlich automatisch in diesem Browser zwischengespeichert.</p>`,
+  `<span class="sp"></span><button class="btn" data-a="dclose">Schließen</button><button class="btn" data-a="cp">Text kopieren</button><button class="btn p" data-a="dl">Datei herunterladen</button>`)},
+ dl:async()=>{const fn=((S.name||'held').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'held')+'.json',data=JSON.stringify(S,null,1);
+  if(DL){try{await DL.save({filename:fn,data});toast('Gespeichert: '+fn)}catch(e){if(e&&e.code!=='declined')toast('Download hier nicht möglich – bitte „Text kopieren“ nutzen.')}return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.append(a);a.click();a.remove();toast('Download gestartet: '+fn)}catch{toast('Download nicht möglich – bitte „Text kopieren“ nutzen.')}},
+ cp:()=>{const t=$('jout');navigator.clipboard?.writeText(t.value).then(()=>toast('In die Zwischenablage kopiert'),()=>{t.select();toast('Text markiert – bitte manuell kopieren')})??(t.select(),toast('Text markiert – bitte manuell kopieren'))},
+ laden:()=>dlgSet('Held laden','<p>Wähle eine gespeicherte Heldendatei (.json) oder füge den gespeicherten Text ein.</p><button class="btn" data-a="lfile">Datei auswählen …</button><textarea id="jin" placeholder="JSON-Text hier einfügen" style="margin-top:12px;font-size:13px"></textarea>',
+  '<span class="sp"></span><button class="btn" data-a="dclose">Abbrechen</button><button class="btn p" data-a="ljson">Text übernehmen</button>'),
+ lfile:()=>$('fJson').click(),ljson:()=>loadJson($('jin').value),
+ bild:()=>$('fImg').click(),bildweg:()=>{S.bild='';commit()},
+ hi:(x,b)=>raise(b.dataset.k,b.dataset.k==='zau'?+x:x),lo:(x,b)=>lower(b.dataset.k,b.dataset.k==='zau'?+x:x),
+ res:(x,b)=>{const k=b.dataset.k;S.res[k]=clamp(C.cur(k)+(+x),k==='le'?-C.E.KO:0,C[k]);commit()},
+ resfull:(x,b)=>{S.res[b.dataset.k]=null;commit()},
+ schip:x=>{const i=+x,c=C.cur('schip');S.res.schip=c===i+1?i:i+1;commit()},
+ zu:(x,b)=>{const k=b.dataset.k;S.zust[k]=clamp((+S.zust[k]||0)+(+x),k==='schmerzPlus'?-4:0,4);commit()},
+ apadd:()=>{const n=+$('apN').value;if(!n)return toast('Bitte eine AP-Zahl eingeben');S.apLog.unshift({ap:n,grund:$('apG').value.trim(),datum:new Date().toLocaleDateString('de-DE')});commit();toast(`${sgn(n)} AP gutgeschrieben`)},
+ apdel:x=>{S.apLog.splice(+x,1);commit()},
+ rast:()=>{const o=[['le','Lebensenergie',1],['ae','Astralenergie',C.zauberer],['ke','Karmaenergie',C.geweiht]].filter(x=>x[2]);
+  dlgSet('Regenerationsphase',`<p>Je Energie 1W6, verändert durch Verbesserte bzw. Schlechte Regeneration. Weitere Modifikatoren (Lager, Wetter, Störungen) gibst du hier an:</p>
+  <div class="row"><label class="f" style="width:140px">Modifikator<input id="rmod" type="number" value="0"></label></div><ul class="lst chk" style="margin-top:8px">${o.map(([k,l])=>`<li><label class="row"><input type="checkbox" id="r-${k}" checked style="width:22px;min-height:22px"> ${l} <span class="mut sm">(${C.cur(k)} / ${C[k]})</span></label></li>`).join('')}</ul><div id="rres"></div>`,
+  '<span class="sp"></span><button class="btn" data-a="dclose">Schließen</button><button class="btn p" data-a="rastgo">Regenerieren</button>')},
+ rastgo:()=>{const mm=+$('rmod').value||0,map={le:['regLE','schlRegLE','LeP'],ae:['regAE','schlRegAE','AsP'],ke:['regKE','schlRegKE','KaP']},out=[];
+  for(const k of['le','ae','ke']){const cb=$('r-'+k);if(!cb||!cb.checked)continue;const[a,b,l]=map[k],w=rnd(6),g=Math.max(0,w+C.st(a)-C.st(b)+mm),bef=C.cur(k);
+   S.res[k]=Math.min(C[k],bef+g);out.push(`<li><span>${l}: 1W6 = ${w}${C.st(a)-C.st(b)+mm?' '+sgn(C.st(a)-C.st(b)+mm):''}</span><b>+${Math.min(C[k],bef+g)-bef} → ${Math.min(C[k],bef+g)}</b></li>`)}
+  commit();$('rres').innerHTML=`<ul class="lst" style="margin-top:12px">${out.join('')||'<li>Nichts ausgewählt.</li>'}</ul>`},
+ pe:x=>openProbe({typ:'1w20',title:'Eigenschaftsprobe: '+EIGN[x],ziel:C.E[x]}),
+ pt:x=>{const t=TAL.find(t=>t.n===x);openProbe({typ:'3w20',title:'Probe: '+t.n,p:t.p,fw:S.tal[t.n]||0,bel:t.bel})},
+ pz:x=>{const z=S.zauber[+x];openProbe({typ:'3w20',title:`${z.art}: ${z.n}`,p:z.p,fw:z.fw||0})},
+ pk:(x,b)=>{const k=KT.find(k=>k.n===x),w=ktWerte(k),pa=b.dataset.k==='pa';openProbe({typ:'1w20',title:`${pa?'Parade':k.fern?'Fernkampf':'Attacke'}: ${k.n}`,ziel:pa?w.pa:w.at,bel:true})},
+ pw:x=>{const it=S.items.find(i=>i.id===x),w=wWerte(it);openProbe({typ:'1w20',title:`${it.kind==='fern'?'Fernkampf':'Attacke'}: ${it.name}`,ziel:w.at,bel:true,tp:w.tp})},
+ dmg:x=>{const it=S.items.find(i=>i.id===x);openProbe({typ:'dmg',title:'Schaden: '+it.name,tp:wWerte(it).tp})},
+ pdmg:()=>{const r=rollTP(PR.tp);let h=tpHtml(r);if(r&&PR.krit)h+=`<p class="rz okc">Kritischer Treffer: ${r.sum*2} TP (verdoppelt)</p>`;$('pres').innerHTML=PR.res+h},
+ pini:()=>openProbe({typ:'ini',title:'Initiative'}),paw:()=>openProbe({typ:'1w20',title:'Ausweichen',ziel:C.aw,bel:true}),
+ pm:x=>{PR.mod=clamp(PR.mod+(+x),-10,10);PR.res='';drawProbe()},proll:()=>doRoll(),
+ slot:x=>{if(sel){equip(sel,x);return}const it=S.items.find(i=>i.id===S.slots[x]);if(it)confirmDlg(`${it.name} ablegen? Der Gegenstand kommt in den Rucksack.`,()=>{delete S.slots[x];it.ort='rucksack';commit()},'Ablegen');else toast('Wähle zuerst einen Gegenstand im Inventar.')},
+ isel:x=>{sel=sel===x?null:x;render()},
+ iedit:x=>{const it=S.items.find(i=>i.id===x);formDlg(KIND[it.kind]+' bearbeiten',itemFields(it.kind),it,o=>{Object.assign(it,o);commit()},()=>confirmDlg(`${it.name} wirklich löschen?`,()=>{S.items=S.items.filter(i=>i.id!==x);for(const k in S.slots)if(S.slots[k]===x)delete S.slots[k];if(sel===x)sel=null;commit()},'Löschen'))},
+ iadd:()=>{const c=ICAT[+$('icat').value];S.items.push({id:uid(),anz:1,ort:'rucksack',notiz:'',...c});commit();toast(c.name+' hinzugefügt')},
+ inew:k=>{const d={kind:k,name:'',anz:1,gew:0,ort:'rucksack',notiz:''};if(k==='waffe')Object.assign(d,{kt:'Schwerter',tp:'1W6+3',ss:15,atm:0,pam:0,rw:'mittel'});if(k==='fern')Object.assign(d,{kt:'Bögen',tp:'1W6+4',lz:1,rwf:'10/50/80',mun:''});if(k==='ruestung')Object.assign(d,{rs:1,be:0,zus:''});
+  formDlg('Neu: '+KIND[k],itemFields(k),d,o=>{S.items.push({...d,...o,id:uid(),name:o.name||KIND[k]});commit()})},
+ vadd:(x,b)=>{const key=b.dataset.k,id=$('sel-'+key).value,c=(key==='vor'?VORT:NACHT).find(v=>v.id===id);
+  if(!c.frei&&!c.d&&S[key].some(v=>v.id===id))return toast(c.n+' ist bereits eingetragen');S[key].push({id,stufe:1,ap:0,d:''});commit()},
+ sfadd:()=>{const c=SFK[+$('sel-sf').value];S.sf.push({t:c.t,n:c.n,stufe:c.n==='Muttersprache (Kultur)'?3:1,ap:0,d:''});commit()},
+ vst:(x,b)=>{const key=b.dataset.k,v=S[key][+x],c=key==='sf'?sfCat(v):vCat(key,v);v.stufe=clamp((v.stufe||1)+(+b.dataset.d),1,c.max||1);commit()},
+ vdel:(x,b)=>{S[b.dataset.k].splice(+x,1);commit()},
+ zadd:()=>{const c=ZAU[+$('zcat').value];if(S.zauber.some(z=>z.n===c.n))return toast(c.n+' ist bereits bekannt');
+  if(!S.frei&&FAK[c.k]>C.ap.avail)return toast(`Nicht genug AP für die Aktivierung (${FAK[c.k]})`);
+  S.zauber.push({n:c.n,p:[...c.p],k:c.k,m:c.m,c:c.c,r:c.r,d:c.d,art:'Zauber',fw:0,notiz:''});commit();toast(c.n+' gelernt')},
+ znew:()=>{const d={n:'',art:C.geweiht&&!C.zauberer?'Liturgie':'Zauber',k:'B',p:['MU','KL','IN'],m:'',c:'',r:'',d:'',notiz:'',fw:0};formDlg('Eigener Zauber / Liturgie',ZF,zIn(d),o=>{S.zauber.push({...d,...zOut(o),n:o.n||'Unbenannt'});commit()})},
+ zedit:x=>{const z=S.zauber[+x];formDlg('Bearbeiten: '+z.n,ZF,zIn(z),o=>{Object.assign(z,zOut(o));commit()},()=>confirmDlg(`${z.n} entfernen?`,()=>{S.zauber.splice(+x,1);commit()},'Entfernen'))},
+ tadd:()=>{const t=$('tcat').value;if(S.tricks.includes(t))return toast(t+' ist bereits bekannt');S.tricks.push(t);commit()},
+ tdel:x=>{S.tricks.splice(+x,1);commit()},
+ fsave:()=>{const o={};FORM.fields.forEach((f,i)=>{const v=$('ff'+i).value;o[f.k]=f.t==='num'?(v===''?0:+v):v});const fn=FORM.onSave;closeDlg();fn(o)},
+ fdel:()=>{const fn=FORM.onDel;closeDlg();fn()}};
+function equip(id,slot){const it=S.items.find(i=>i.id===id);if(!it)return;sel=null;
+ if(slot==='__ab'){for(const k in S.slots)if(S.slots[k]===id)delete S.slots[k];commit();return}
+ for(const k in S.slots)if(S.slots[k]===id)delete S.slots[k];S.slots[slot]=id;it.ort='koerper';commit();toast(`${it.name} angelegt`)}
+
+/* ---------- Speichern / Laden ---------- */
+function merge(d,o){if(!o||typeof o!=='object')return d;for(const k of Object.keys(d)){if(!(k in o))continue;const dv=d[k],ov=o[k];
+ if(dv&&typeof dv==='object'&&!Array.isArray(dv)&&ov&&typeof ov==='object'&&!Array.isArray(ov))d[k]=Object.keys(dv).length?merge(dv,ov):ov;
+ else if(Array.isArray(dv)?Array.isArray(ov):(dv===null||ov===null||typeof ov===typeof dv))d[k]=ov}return d}
+function loadJson(t){try{const o=JSON.parse(t);if(!o||!o.eig)throw 0;S=merge(neuHeld(),o);sel=null;closeDlg();commit();toast('Held geladen: '+(S.name||'ohne Namen'))}catch{toast('Das ist keine gültige Heldendatei.')}}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},250)}
+function render(){C=calc();renderTop();$('main').innerHTML=({held:vHeld,ausruestung:vAus,fertigkeiten:vFert,kampf:vKampf,vorteile:vVN,zauber:vZau}[tab]||vHeld)();
+ if(tab==='fertigkeiten'){$('q').value=Q;filt(Q)}}
+function commit(){save();render()}
+function setP(path,val){const ks=path.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.x,b)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.slot')){e.preventDefault();ACT.slot(e.target.dataset.x)}});
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='q'){Q=el.value;filt(Q);return}
+ if(el.dataset.b===undefined)return;const v=el.type==='checkbox'?el.checked:(el.type==='number'||el.dataset.n!==undefined)?(el.value===''?0:+el.value):el.value;
+ setP(el.dataset.b,v);save();if(el.dataset.top!==undefined){C=calc();renderTop()}});
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='papply'){PR.apply=el.checked;PR.res='';drawProbe();return}if(el.dataset.r!==undefined)render()});
+dlg.addEventListener('close',()=>{PR=null});
+$('fImg').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();
+ rd.onload=()=>{const im=new Image();im.onload=()=>{const M=720,sc=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
+  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);S.bild=cv.toDataURL('image/jpeg',.85);commit();toast('Bild eingefügt')};im.onerror=()=>toast('Das Bild konnte nicht gelesen werden.');im.src=rd.result};rd.readAsDataURL(f)});
+$('fJson').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();rd.onload=()=>loadJson(rd.result);rd.readAsText(f)});
+/* Ziehen & Ablegen (Maus, Stift und Finger) */
+let drag=null;
+const hotAt=(x,y)=>{document.querySelectorAll('.hot').forEach(n=>n.classList.remove('hot'));const t=document.elementFromPoint(x,y)?.closest('[data-slot]');if(t)t.classList.add('hot');return t};
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();const it=S.items.find(i=>i.id===g.dataset.x);if(!it)return;
+ const gh=document.createElement('div');gh.className='ghost';gh.textContent=it.name;document.body.append(gh);drag={id:it.id,gh};gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';try{g.setPointerCapture(e.pointerId)}catch{}});
+document.addEventListener('pointermove',e=>{if(!drag)return;drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px';hotAt(e.clientX,e.clientY)});
+const endDrag=(e,drop)=>{if(!drag)return;const t=drop?hotAt(e.clientX,e.clientY):null,id=drag.id;drag.gh.remove();drag=null;document.querySelectorAll('.hot').forEach(n=>n.classList.remove('hot'));if(t)equip(id,t.dataset.slot)};
+document.addEventListener('pointerup',e=>endDrag(e,true));document.addEventListener('pointercancel',e=>endDrag(e,false));
+const TABS=['held','ausruestung','fertigkeiten','kampf','vorteile','zauber'];
+function route(){const h=location.hash.slice(1);tab=TABS.includes(h)?h:'held';render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+
+/* ---------- Start ---------- */
+try{const raw=localStorage.getItem(KEY);S=raw?merge(neuHeld(),JSON.parse(raw)):beispiel()}catch{S=beispiel()}
+route();
+if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});
+}</script>
+</body></html>
