@@ -173,6 +173,23 @@ dialog::backdrop{background:rgb(12 9 5/.55)}
 .av:hover{border-color:var(--gold)}.avs{display:inline-flex;gap:6px}
 @media(max-width:520px){.rs{grid-template-columns:minmax(0,1fr)}.doll{gap:6px}.slot{min-height:70px;font-size:13px}.dpic{min-height:240px}}
 </style>
+<style>
+.stbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#1d2822;color:#efe3c4;border-top:2px solid #b08a3e;box-shadow:0 -4px 16px rgb(0 0 0/.3);padding:8px max(3vw,12px) calc(8px + env(safe-area-inset-bottom))}
+.stbar .in{max-width:1240px;margin:0 auto;max-height:55vh;overflow:auto}
+.stbar .btn{background:#2c3b33;color:#efe3c4;border-color:#6f5c33}.stbar .btn.p{background:#b08a3e;color:#1a1208;border-color:#b08a3e}
+.stbar .sp{flex:1}.stbar .badge{background:#121a16;border-color:#6f5c33}
+.stl{margin-top:8px}.stl li{border-color:#3d4a42;align-items:center;flex-wrap:wrap}
+.seg2{display:inline-flex;border:1px solid #6f5c33;border-radius:8px;overflow:hidden}
+.seg2 button{border:0;background:transparent;color:#cbbd99;min-height:38px;padding:0 10px;cursor:pointer;font-size:14px}
+.seg2 button.on{background:#b08a3e;color:#1a1208;font-weight:700}
+body.stm main{padding-bottom:220px}
+.chg{color:var(--acc)!important;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+.was{font-size:12px;color:var(--gold);white-space:nowrap}
+.chgb{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.tb.on{background:#b08a3e;color:#1a1208;font-weight:700}
+</style>
+<div class="stbar" id="stbar" hidden></div>
+<style>input:disabled,select:disabled{background:var(--card2);color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink);border-style:dashed;cursor:not-allowed}select:disabled{appearance:none}</style>
 <script>{
 const EIG=['MU','KL','IN','CH','FF','GE','KO','KK'];
 const EIGN={MU:'Mut',KL:'Klugheit',IN:'Intuition',CH:'Charisma',FF:'Fingerfertigkeit',GE:'Gewandtheit',KO:'Konstitution',KK:'Körperkraft'};
@@ -377,12 +394,12 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ROM=['0','I','II','III','IV','V','VI','VII','VIII','IX','X'];
 const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(l)}</option>`;
 const KEY='dsa5-heldendokument-v1';
-let S,C,tab='held',sel=null,PR=null,FORM=null,CONF=null,Q='',DL=null;
+let stOpen=false,S,C,tab='held',sel=null,PR=null,FORM=null,CONF=null,Q='',DL=null;
 
 function neuHeld(){return{v:1,name:'',spieler:'',spezies:'Mensch',spWahl:{plus:'',minus:''},kultur:'',profession:'',grad:2,
  geschlecht:'',alter:'',groesse:'',gewicht:'',haar:'',augen:'',sozial:'',titel:'',notizen:'',bild:'',tradition:'',kirche:'',
  eig:Object.fromEntries(EIG.map(e=>[e,8])),tal:{},kt:{},vor:[],nach:[],sf:[],zauber:[],tricks:[],
- apLog:[],apManuell:0,modus:'erschaffung',frei:false,leitAsp:'KL',leitKap:'MU',
+ apLog:[],apManuell:0,apVerfallen:0,steigLog:[],steig:null,modus:'erschaffung',frei:false,leitAsp:'KL',leitKap:'MU',
  zukauf:{le:0,ae:0,ke:0},res:{le:null,ae:null,ke:null,schip:null},zust:{bet:0,fur:0,par:0,ver:0,schmerzPlus:0},
  items:[],slots:{},geld:{D:0,S:0,H:0,K:0}}}
 
@@ -432,8 +449,8 @@ function calc(){
  const gs=sp.gs+st('flink')-st('behaebig'),ws=R(E.KO/2),schip=Math.max(0,3+st('glueck')-st('pech')),tk=E.KK*2;
  const ap={sp:sp.ap,E:EIG.reduce((a,e)=>a+sumCost('E',8,S.eig[e]),0),T:TAL.reduce((a,t)=>a+sumCost(t.k,0,S.tal[t.n]||0),0),
   K:KT.reduce((a,k)=>a+sumCost(k.k,6,ktv(k.n)),0),Z:S.zauber.reduce((a,z)=>a+FAK[z.k]+sumCost(z.k,0,z.fw||0),0)+S.tricks.length,
-  V:S.vor.reduce((a,v)=>a+vAp('vor',v),0),N:S.nach.reduce((a,v)=>a+vAp('nach',v),0),S:S.sf.reduce((a,x)=>a+sfAp(x),0),M:+S.apManuell||0,ZK:['le','ae','ke'].reduce((a,k)=>a+sumCost('D',0,+zk0[k]||0),0)};
- ap.spent=ap.sp+ap.E+ap.T+ap.K+ap.Z+ap.V-ap.N+ap.S+ap.M+ap.ZK;ap.erh=S.apLog.reduce((a,x)=>a+(+x.ap||0),0);ap.total=g.ap+ap.erh;ap.avail=ap.total-ap.spent;
+  V:S.vor.reduce((a,v)=>a+vAp('vor',v),0),N:S.nach.reduce((a,v)=>a+vAp('nach',v),0),S:S.sf.reduce((a,x)=>a+sfAp(x),0),M:+S.apManuell||0,VF:+S.apVerfallen||0,ZK:['le','ae','ke'].reduce((a,k)=>a+sumCost('D',0,+zk0[k]||0),0)};
+ ap.spent=ap.sp+ap.E+ap.T+ap.K+ap.Z+ap.V-ap.N+ap.S+ap.M+ap.ZK+ap.VF;ap.erh=S.apLog.reduce((a,x)=>a+(+x.ap||0),0);ap.total=g.ap+ap.erh;ap.avail=ap.total-ap.spent;
  const eq=new Set(Object.values(S.slots).filter(Boolean));let gew=0,rs=0,be=0;
  for(const it of S.items){const on=eq.has(it.id);if(on||it.ort!=='lager')gew+=an(it)*(+it.gew||0);if(on&&it.kind==='ruestung'){rs+=+it.rs||0;be+=+it.be||0}}
  const belR=Math.max(0,be-sfSt('Belastungsgewöhnung')),belG=gew>tk?Math.ceil((gew-tk)/4):0,bel=Math.min(4,belR+belG);
@@ -468,15 +485,40 @@ function limit(kind,key){const g=C.g,E=C.E,crea=S.modus==='erschaffung',mx=a=>Ma
  const cm=kind==='kt'?g.kt:g.fert;
  if(crea)return{max:cm,w:`${g.n}: ${kind==='kt'?'Kampftechniken':'Fertigkeiten'} höchstens ${cm}`};
  const m=mx(att);return{max:m,w:`Höchstwert ${m} (höchste ${kind==='kt'?'Leiteigenschaft':'Eigenschaft der Probe'} + 2)`}}
-function raise(kind,key){const v=curV(kind,key),cost=stepCost(catV(kind,key),v+1),L=limit(kind,key);
+const ST=()=>S.steig&&S.steig.on?S.steig:null;
+const canEdit=()=>S.modus==='erschaffung'||!!ST(),canLower=()=>S.modus==='erschaffung'||!!(ST()&&ST().senken);
+function baseV(kind,key){const b=ST()?.base;if(!b)return null;if(kind==='eig')return b.eig[key];if(kind==='tal')return b.tal[key]||0;if(kind==='kt')return b.kt[key]??6;if(kind==='zk')return +(b.zukauf||{})[key]||0;
+ const o=b.zauber.find(z=>z.n===S.zauber[key].n);return o?(o.fw||0):null}
+function diffRows(){const st=ST();if(!st)return[];const b=st.base,R=[],nm={le:'LeP',ae:'AsP',ke:'KaP'};
+ EIG.forEach(e=>{const f=b.eig[e],t=S.eig[e];if(f!==t)R.push({id:'eig:'+e,lab:EIGN[e],from:f+C.mod[e],to:t+C.mod[e],ap:sumCost('E',f,t)})});
+ TAL.forEach(x=>{const f=b.tal[x.n]||0,t=S.tal[x.n]||0;if(f!==t)R.push({id:'tal:'+x.n,lab:x.n,from:f,to:t,ap:sumCost(x.k,f,t)})});
+ KT.forEach(k=>{const f=b.kt[k.n]??6,t=ktv(k.n);if(f!==t)R.push({id:'kt:'+k.n,lab:k.n,from:f,to:t,ap:sumCost(k.k,f,t)})});
+ ['le','ae','ke'].forEach(k=>{const f=+(b.zukauf||{})[k]||0,t=+S.zukauf[k]||0;if(f!==t)R.push({id:'zk:'+k,lab:nm[k]+' zugekauft',from:f,to:t,ap:sumCost('D',f,t)})});
+ const zc=z=>FAK[z.k]+sumCost(z.k,0,z.fw||0);
+ S.zauber.forEach(z=>{const o=b.zauber.find(x=>x.n===z.n);if(!o)R.push({id:'zau:'+z.n,lab:z.n+' (neu gelernt)',from:'–',to:z.fw||0,ap:zc(z)});
+  else if((o.fw||0)!==(z.fw||0)||o.k!==z.k)R.push({id:'zau:'+z.n,lab:z.n,from:o.fw||0,to:z.fw||0,ap:zc(z)-zc(o)})});
+ b.zauber.forEach(o=>{if(!S.zauber.some(z=>z.n===o.n))R.push({id:'zau:'+o.n,lab:o.n,from:o.fw||0,to:'entfernt',ap:-zc(o)})});
+ S.tricks.forEach(t=>{if(!b.tricks.includes(t))R.push({id:'tr:'+t,lab:'Zaubertrick '+t,from:'–',to:'gelernt',ap:1})});
+ b.tricks.forEach(t=>{if(!S.tricks.includes(t))R.push({id:'tr:'+t,lab:'Zaubertrick '+t,from:'bekannt',to:'entfernt',ap:-1})});
+ const sk=x=>x.n+(x.d?' ('+x.d+')':''),sfm=a=>{const m={};a.forEach(x=>{const k=sk(x);m[k]=m[k]||{st:0,ap:0};m[k].st+=x.stufe||1;m[k].ap+=sfAp(x)});return m},mb=sfm(b.sf),ms=sfm(S.sf);
+ new Set([...Object.keys(mb),...Object.keys(ms)]).forEach(k=>{const f=mb[k],t=ms[k];if(!f||!t||f.ap!==t.ap||f.st!==t.st)R.push({id:'sf:'+k,lab:k,from:f?ROM[f.st]||f.st:'–',to:t?ROM[t.st]||t.st:'entfernt',ap:(t?t.ap:0)-(f?f.ap:0)})});
+ return R}
+const verf=rows=>{const st=ST();return st?rows.filter(r=>r.ap<0&&st.refund[r.id]!==true).reduce((a,r)=>a-r.ap,0):0};
+const avEff=()=>C.ap.avail-verf(diffRows());
+function snap(){return JSON.parse(JSON.stringify({eig:S.eig,tal:S.tal,kt:S.kt,zauber:S.zauber,tricks:S.tricks,zukauf:S.zukauf,sf:S.sf}))}
+const needSt=()=>{if(canEdit())return false;toast('Im Spiel erst „Steigern“ oben aktivieren.');return true};
+function raise(kind,key){if(!canEdit())return;const v=curV(kind,key),cost=stepCost(catV(kind,key),v+1),L=limit(kind,key);
  if(!S.frei){
   if(effV(kind,key,v+1)>L.max)return toast(L.w);
   if(kind==='eig'&&S.modus==='erschaffung'){const sum=EIG.reduce((a,e)=>a+C.E[e],0);if(sum+1>C.g.sum)return toast(`Eigenschaftssumme höchstens ${C.g.sum}`)}
-  if(cost>C.ap.avail)return toast(`Nicht genug AP: ${cost} nötig, ${C.ap.avail} frei`)}
+  const av=avEff();if(cost>av)return toast(`Nicht genug AP: ${cost} nötig, ${av} frei`)}
  setV(kind,key,v+1);commit()}
-function lower(kind,key){const v=curV(kind,key),min={eig:8,tal:0,kt:6,zau:0,zk:0}[kind];if(v>min){setV(kind,key,v-1);commit()}}
-const stp=(kind,key,val)=>`<span class="stp"><button data-a="lo" data-k="${kind}" data-x="${esc(key)}" aria-label="senken">−</button>${val===''?'':`<b>${val}</b>`}<button data-a="hi" data-k="${kind}" data-x="${esc(key)}" aria-label="steigern">+</button></span>`;
-const nxt=(kind,key)=>`+1: ${stepCost(catV(kind,key),curV(kind,key)+1)} AP`;
+function lower(kind,key){if(!canLower())return;const v=curV(kind,key),min={eig:8,tal:0,kt:6,zau:0,zk:0}[kind];if(v>min){setV(kind,key,v-1);commit()}}
+function stp(kind,key,val){const v=curV(kind,key),bv=baseV(kind,key),ch=bv!==null&&bv!==v,nw=ST()&&kind==='zau'&&bv===null;
+ const sh=val===''?'':`<b class="${ch||nw?'chg':''}">${val}</b>${ch?`<small class="was">war ${bv}</small>`:''}`;
+ if(!canEdit())return`<span class="stp">${sh}</span>`;
+ return`<span class="stp">${canLower()?`<button data-a="lo" data-k="${kind}" data-x="${esc(key)}" aria-label="senken">−</button>`:''}${sh}<button data-a="hi" data-k="${kind}" data-x="${esc(key)}" aria-label="steigern">+</button></span>`}
+const nxt=(kind,key)=>canEdit()?`+1: ${stepCost(catV(kind,key),curV(kind,key)+1)} AP`:'';
 
 /* ---------- Regelprüfung ---------- */
 function checks(){const W=[],g=C.g,E=C.E,crea=S.modus==='erschaffung',mx=a=>Math.max(...a.map(e=>E[e]))+2;
@@ -503,11 +545,12 @@ function renderTop(){const a=C.ap.avail;
  $('topRow').innerHTML=`<div class="hn"><h1>${esc(S.name||'Namenloser Held')}</h1><small>${esc([S.spezies,S.profession,C.g.n].filter(Boolean).join(' · '))}</small></div>
  <span class="chip ${a<0?'neg':''}" title="Verfügbare Abenteuerpunkte"><span class="sm">AP frei</span><b>${a}</b><span class="sm">von ${C.ap.total}</span></span>
  <div class="seg" role="group" aria-label="Modus"><button data-a="modus" data-x="erschaffung" class="${S.modus==='erschaffung'?'on':''}">Erschaffung</button><button data-a="modus" data-x="spiel" class="${S.modus==='spiel'?'on':''}">Spiel</button></div>
- <div class="row"><button class="tb" data-a="neu">Neu</button><button class="tb" data-a="laden">Laden</button><button class="tb" data-a="speichern">Speichern</button></div>`;
+ ${S.modus==='spiel'?`<button class="tb ${ST()?'on':''}" data-a="steigern">${ST()?'Steigerung läuft':'Steigern'}</button>`:''}<div class="row"><button class="tb" data-a="neu">Neu</button><button class="tb" data-a="laden">Laden</button><button class="tb" data-a="speichern">Speichern</button></div>`;
  document.querySelectorAll('#tabs a').forEach(x=>x.classList.toggle('on',x.dataset.t===tab))}
 
 /* ---------- Tab 1: Held ---------- */
-const inp=(l,k,w='')=>`<label class="f ${w}">${l}<input value="${esc(S[k])}" data-b="${k}"${k==='name'?' data-top':''}></label>`;
+const LK=()=>S.modus==='spiel'?' disabled':'';
+const inp=(l,k,w='')=>`<label class="f ${w}">${l}<input value="${esc(S[k])}" data-b="${k}"${k==='name'?' data-top':''}${LK()}></label>`;
 const sv=(l,v,f='')=>`<div class="sv"><small>${l}</small><b>${v}</b>${f?`<small>${f}</small>`:''}</div>`;
 function resRow(k,lab,col){const max=C[k],c=C.cur(k),p=max>0?clamp(c/max*100,0,100):0;
  return`<div class="rs" style="--c:var(${col})"><div class="lab">${lab}<span class="num">${c} / ${max}</span></div>
@@ -519,13 +562,13 @@ function vHeld(){const sp=C.sp,E=C.E,ap=C.ap,W=checks();
  return`<div class="g held"><div class="g" style="align-content:start">
  <section class="card"><h2>Porträt</h2><div class="pic">${S.bild?`<img src="${esc(S.bild)}" alt="Porträt von ${esc(S.name)}">`:SIL}</div>
   <div class="row" style="margin-top:10px"><button class="btn" data-a="bild">${S.bild?'Bild ändern':'Bild einfügen'}</button>${S.bild?'<button class="btn d" data-a="bildweg">Entfernen</button>':''}</div></section>
- <section class="card"><h2>Persönliches</h2><div class="fg">${inp('Name','name','w2')}
-  <label class="f">Spezies<select data-b="spezies" data-r>${Object.keys(SPEZ).map(o=>opt(o,o,S.spezies)).join('')}</select></label>
-  ${sp.plus?`<label class="f">Eigenschaft +1<select data-b="spWahl.plus" data-r><option value="">wählen …</option>${sp.plus.map(e=>opt(e,e,S.spWahl.plus)).join('')}</select></label>`:''}
-  ${sp.minus?`<label class="f">Eigenschaft −2<select data-b="spWahl.minus" data-r><option value="">wählen …</option>${sp.minus.map(e=>opt(e,e,S.spWahl.minus)).join('')}</select></label>`:''}
-  <label class="f w2">Erfahrungsgrad<select data-b="grad" data-n data-r>${GRADE.map((g,i)=>opt(i,`${g.n} (${g.ap} AP)`,S.grad)).join('')}</select></label>
+ <section class="card"><h2>Persönliches${LK()?'<span class="x">gesperrt</span>':''}</h2><div class="fg">${inp('Name','name','w2')}
+  <label class="f">Spezies<select data-b="spezies" data-r${LK()}>${Object.keys(SPEZ).map(o=>opt(o,o,S.spezies)).join('')}</select></label>
+  ${sp.plus?`<label class="f">Eigenschaft +1<select data-b="spWahl.plus" data-r${LK()}><option value="">wählen …</option>${sp.plus.map(e=>opt(e,e,S.spWahl.plus)).join('')}</select></label>`:''}
+  ${sp.minus?`<label class="f">Eigenschaft −2<select data-b="spWahl.minus" data-r${LK()}><option value="">wählen …</option>${sp.minus.map(e=>opt(e,e,S.spWahl.minus)).join('')}</select></label>`:''}
+  <label class="f w2">Erfahrungsgrad<select data-b="grad" data-n data-r${LK()}>${GRADE.map((g,i)=>opt(i,`${g.n} (${g.ap} AP)`,S.grad)).join('')}</select></label>
   ${inp('Kultur','kultur')}${inp('Profession','profession')}${inp('Geschlecht','geschlecht')}${inp('Alter','alter')}${inp('Größe','groesse')}${inp('Gewicht','gewicht')}${inp('Haarfarbe','haar')}${inp('Augenfarbe','augen')}${inp('Sozialstatus','sozial')}${inp('Titel','titel')}${inp('Spieler/in','spieler','w2')}</div>
-  <p class="hint">${esc(sp.auto)}. Spezies kostet ${sp.ap} AP. Kultur- und Professionspakete trägst du als Werte ein – die AP werden automatisch abgerechnet.</p></section></div>
+  ${LK()?'<p class="hint"><b>Nach der Erschaffung gesperrt.</b> Änderungen sind nur im Erschaffungsmodus möglich.</p>':''}<p class="hint">${esc(sp.auto)}. Spezies kostet ${sp.ap} AP. Kultur- und Professionspakete trägst du als Werte ein – die AP werden automatisch abgerechnet.</p></section></div>
  <div class="g" style="align-content:start">
  <section class="card"><h2>Lebenskraft &amp; Energien<span class="x"><button class="btn s" data-a="rast">Rast</button></span></h2><div class="res">
   ${resRow('le','Lebensenergie','--le')}${C.zauberer?resRow('ae','Astralenergie','--ae'):''}${C.geweiht?resRow('ke','Karmaenergie','--ke'):''}
@@ -533,7 +576,7 @@ function vHeld(){const sp=C.sp,E=C.E,ap=C.ap,W=checks();
   <div class="zs" style="margin-top:4px">${[['le','LeP zugekauft',1],['ae','AsP zugekauft',C.zauberer],['ke','KaP zugekauft',C.geweiht]].filter(x=>x[2]).map(([k,l])=>`<div><span>${l} <span class="sm mut">${nxt('zk',k)}</span></span>${stp('zk',k,+S.zukauf[k]||0)}</div>`).join('')}</div>
   ${C.cur('le')<=0?'<p class="warn"><b>Lebensenergie 0 oder weniger:</b> Der Held ist kampfunfähig und schwebt in Lebensgefahr (siehe Regelwerk).</p>':''}</div></section>
  <section class="card"><h2>Eigenschaften<span class="x">Summe ${sum}${crea?` / ${C.g.sum}`:''}</span></h2><div class="eg">${EIG.map(e=>`<div class="et"><span class="cz">${e}</span><small>${EIGN[e]}</small>
-  <button class="v" data-a="pe" data-x="${e}" title="Eigenschaftsprobe würfeln">${E[e]}</button><small>${C.mod[e]?sgn(C.mod[e])+' Spezies':'&nbsp;'}</small>${stp('eig',e,'')}<small>${nxt('eig',e)}</small></div>`).join('')}</div>
+  <button class="v ${baseV('eig',e)!==null&&baseV('eig',e)!==S.eig[e]?'chg':''}" data-a="pe" data-x="${e}" title="Eigenschaftsprobe würfeln">${E[e]}</button><small>${baseV('eig',e)!==null&&baseV('eig',e)!==S.eig[e]?`<span class="was">war ${baseV('eig',e)+C.mod[e]}</span>`:C.mod[e]?sgn(C.mod[e])+' Spezies':'&nbsp;'}</small>${stp('eig',e,'')}<small>${nxt('eig',e)}</small></div>`).join('')}</div>
   <p class="hint">Zahl antippen, um eine Eigenschaftsprobe zu würfeln.</p></section>
  <section class="card"><h2>Grundwerte</h2><div class="sg">
   ${sv('Lebensenergie',C.le,`${sp.le} + 2×KO`)}${sv('Astralenergie',C.zauberer?C.ae:'–',C.zauberer?'20 + '+S.leitAsp:'kein Zauberer')}${sv('Karmaenergie',C.geweiht?C.ke:'–',C.geweiht?'20 + '+S.leitKap:'kein Geweihter')}
@@ -549,10 +592,12 @@ function vHeld(){const sp=C.sp,E=C.E,ap=C.ap,W=checks();
   <li><span>Kampftechniken</span><span class="num">−${ap.K}</span></li><li><span>Zauber, Liturgien &amp; Tricks</span><span class="num">−${ap.Z}</span></li>
   <li><span>Vorteile</span><span class="num">−${ap.V}</span></li><li><span>Nachteile</span><span class="num">+${ap.N}</span></li><li><span>Sonderfertigkeiten</span><span class="num">−${ap.S}</span></li>
   ${ap.ZK?`<li><span>Zugekaufte Energie</span><span class="num">−${ap.ZK}</span></li>`:''}
+  ${ap.VF?`<li><span>Verfallene AP (gesenkte Werte)</span><span class="num">−${ap.VF}</span></li>`:''}
   ${ap.M?`<li><span>Manuelle Korrektur</span><span class="num">${sgn(-ap.M)}</span></li>`:''}
   <li><b>Verfügbar</b><b class="num ${ap.avail<0?'warn':''}">${ap.avail}</b></li></ul>
   <h3>AP gutschreiben</h3><div class="row"><input id="apN" type="number" inputmode="numeric" placeholder="AP" style="width:90px"><input id="apG" placeholder="Abenteuer / Grund" style="flex:1 1 160px"><button class="btn p" data-a="apadd">Gutschreiben</button></div>
   ${S.apLog.length?`<ul class="lst" style="margin-top:8px">${S.apLog.map((x,i)=>`<li><span>${esc(x.datum)} · ${esc(x.grund||'ohne Angabe')}</span><span class="row"><b class="num">${sgn(+x.ap)}</b><button class="ib" data-a="apdel" data-x="${i}" aria-label="Eintrag löschen">${IC.del}</button></span></li>`).join('')}</ul>`:''}
+  ${S.steigLog.length?`<details style="margin-top:12px"><summary class="cz" style="cursor:pointer;color:var(--gold);font-size:14px">Steigerungsprotokoll (${S.steigLog.length})</summary><ul class="lst">${S.steigLog.map(x=>`<li style="display:block"><b>${esc(x.datum)}</b> · ${x.ap>=0?'−':'+'}${Math.abs(x.ap)} AP<div class="sm mut">${x.eintraege.map(esc).join(' · ')}</div></li>`).join('')}</ul></details>`:''}
   <div class="fg" style="margin-top:12px"><label class="f">Sonstige AP-Ausgaben<input type="number" value="${+S.apManuell||0}" data-b="apManuell" data-n data-r></label>
   <label class="f" style="display:flex;align-items:center;gap:8px;align-self:end;min-height:44px"><input type="checkbox" style="width:22px;min-height:22px" data-b="frei" data-r ${S.frei?'checked':''}> Regeln nicht erzwingen</label></div></section>
  <section class="card"><h2>Regelprüfung<span class="x">${crea?'Erschaffung':'Spiel'}</span></h2>${W.length?`<ul class="lst">${W.map(w=>`<li class="warn">${esc(w)}</li>`).join('')}</ul>`:'<p class="okc">Keine Regelverstöße gefunden.</p>'}
@@ -631,15 +676,15 @@ function vVN(){
  ${S.sf.length?S.sf.map((x,i)=>{const c=sfCat(x)||{max:1,ap:null};
   return`<div class="tr" style="grid-template-columns:minmax(0,1fr) auto auto"><div><span class="badge">${esc(x.t)}</span> <b>${esc(x.n)}${c.max>1?' '+ROM[x.stufe||1]:''}</b>
   <input style="min-height:38px;margin-top:4px;font-size:15px" placeholder="${x.t==='Sprache'||x.t==='Schrift'?'welche?':'Details'}" value="${esc(x.d||'')}" data-b="sf.${i}.d" aria-label="Details"></div>
-  <div class="row">${c.max>1?`<span class="stp"><button data-a="vst" data-k="sf" data-x="${i}" data-d="-1" aria-label="Stufe senken">−</button><b>${ROM[x.stufe||1]}</b><button data-a="vst" data-k="sf" data-x="${i}" data-d="1" aria-label="Stufe erhöhen">+</button></span>`:''}
-  ${c.ap==null?`<label class="sm mut">AP <input type="number" style="width:76px;min-height:38px" value="${+x.ap||0}" data-b="sf.${i}.ap" data-n data-r></label>`:`<span class="num">${sfAp(x)} AP</span>`}</div>
-  <button class="ib" data-a="vdel" data-k="sf" data-x="${i}" aria-label="Entfernen">${IC.del}</button></div>`}).join(''):'<p class="mut">Noch keine Sonderfertigkeiten.</p>'}
+  <div class="row">${c.max>1?`<span class="stp">${canLower()?`<button data-a="vst" data-k="sf" data-x="${i}" data-d="-1" aria-label="Stufe senken">−</button>`:''}<b>${ROM[x.stufe||1]}</b>${canEdit()?`<button data-a="vst" data-k="sf" data-x="${i}" data-d="1" aria-label="Stufe erhöhen">+</button>`:''}</span>`:''}
+  ${c.ap==null?`<label class="sm mut">AP <input type="number" style="width:76px;min-height:38px" value="${+x.ap||0}" data-b="sf.${i}.ap" data-n data-r ${canEdit()?'':'disabled'}></label>`:`<span class="num">${sfAp(x)} AP</span>`}</div>
+  ${canLower()?`<button class="ib" data-a="vdel" data-k="sf" data-x="${i}" aria-label="Entfernen">${IC.del}</button>`:'<span></span>'}</div>`}).join(''):'<p class="mut">Noch keine Sonderfertigkeiten.</p>'}
  <div class="row" style="margin-top:12px"><select id="sel-sf" style="flex:1 1 220px" aria-label="Sonderfertigkeit auswählen">${['Sprache','Schrift','Allgemein','Kampf'].map(t=>`<optgroup label="${t}">${SFK.map((c,i)=>c.t===t?`<option value="${i}">${esc(c.n)} – ${c.ap==null?'AP frei':c.ap+' AP'+(c.max>1?' je Stufe':'')}</option>`:'').join('')}</optgroup>`).join('')}</select><button class="btn p" data-a="sfadd">Hinzufügen</button></div>
  <p class="hint">Wirkung im Bogen: Kampfreflexe erhöhen die Initiative, Verbessertes Ausweichen das Ausweichen, Belastungsgewöhnung senkt die Belastung aus Rüstung. Kosten mit „AP frei“ trägst du laut Regelwerk selbst ein.</p></section></div>`}
 
 /* ---------- Tab 6: Zauber ---------- */
 function vZau(){const g=C.g,crea=S.modus==='erschaffung';
- const row=(z,i)=>`<div class="tr"><div><button class="tn" data-a="pz" data-x="${i}">${esc(z.n)}</button> <span class="sm mut">${esc(z.art)}</span>
+ const row=(z,i)=>`<div class="tr"><div><button class="tn" data-a="pz" data-x="${i}">${esc(z.n)}</button> <span class="sm mut">${esc(z.art)}</span>${ST()&&!ST().base.zauber.some(o=>o.n===z.n)?' <span class="badge chgb">neu</span>':''}
   <div class="pr">${z.p.join('/')} · ${z.p.map(e=>C.E[e]).join('/')} · ${esc(z.m)} · ${esc(z.c)} · RW ${esc(z.r)} · ${esc(z.d)}</div></div>
   <span class="badge" title="Steigerungsfaktor">${esc(z.k)}</span>${stp('zau',i,z.fw||0)}<span class="row" style="gap:6px;flex-wrap:nowrap"><span class="cost">${nxt('zau',i)}</span><button class="ib" data-a="zedit" data-x="${i}" aria-label="Bearbeiten">${IC.edit}</button></span></div>`;
  const mag=S.zauber.map((z,i)=>[z,i]).filter(([z])=>z.art==='Zauber'||z.art==='Ritual'),lit=S.zauber.map((z,i)=>[z,i]).filter(([z])=>z.art==='Liturgie'||z.art==='Zeremonie');
@@ -655,7 +700,7 @@ function vZau(){const g=C.g,crea=S.modus==='erschaffung';
   ${lit.length?`<h3>Liturgien &amp; Zeremonien</h3>${lit.map(([z,i])=>row(z,i)).join('')}`:''}
   <div class="row" style="margin-top:12px"><select id="zcat" style="flex:1 1 220px" aria-label="Zauber auswählen">${ZAU.map((z,i)=>`<option value="${i}">${esc(z.n)} (${z.p.join('/')}, ${z.k})</option>`).join('')}</select><button class="btn p" data-a="zadd">Lernen</button><button class="btn" data-a="znew">Eigener Zauber / Liturgie</button></div>
   <p class="hint">Neu lernen kostet die Aktivierung (A 1, B 2, C 3, D 4 AP) bei Fertigkeitswert 0. Katalogwerte sind Ausgangswerte – mit dem Stift an dein Regelwerk anpassen.</p></section>
- <section class="card"><h2>Zaubertricks<span class="x">je 1 AP</span></h2><div class="row">${S.tricks.length?S.tricks.map((t,i)=>`<span class="pill">${esc(t)}<button class="ib" style="width:32px;height:32px" data-a="tdel" data-x="${i}" aria-label="${esc(t)} entfernen">${IC.del}</button></span>`).join(''):'<span class="mut">Keine Zaubertricks.</span>'}</div>
+ <section class="card"><h2>Zaubertricks<span class="x">je 1 AP</span></h2><div class="row">${S.tricks.length?S.tricks.map((t,i)=>`<span class="pill">${esc(t)}${canLower()?'':'<!--'}<button class="ib" style="width:32px;height:32px" data-a="tdel" data-x="${i}" aria-label="${esc(t)} entfernen">${IC.del}</button>${canLower()?'':'-->'}</span>`).join(''):'<span class="mut">Keine Zaubertricks.</span>'}</div>
   <div class="row" style="margin-top:12px"><select id="tcat" style="flex:1 1 200px" aria-label="Zaubertrick auswählen">${TRICKS.map(t=>opt(t,t,'')).join('')}</select><button class="btn p" data-a="tadd">Hinzufügen</button></div></section></div>`}
 
 /* ---------- Dialoge ---------- */
@@ -713,8 +758,17 @@ function doRoll(){const m=PR.mod-abzug();let h='';
 
 /* ---------- Aktionen ---------- */
 const ACT={
- modus:x=>{S.modus=x;commit();toast(x==='spiel'?'Spielmodus: Steigern nach den Regeln für erfahrene Helden':'Erschaffungsmodus: Grenzen des Erfahrungsgrads gelten')},
- dclose:()=>closeDlg(),cyes:()=>{closeDlg();CONF&&CONF()},
+ modus:x=>{if(ST()&&x!=='spiel')return toast('Erst die laufende Steigerung anwenden oder verwerfen.');S.modus=x;commit();toast(x==='spiel'?'Spielmodus: Steigern nach den Regeln für erfahrene Helden':'Erschaffungsmodus: Grenzen des Erfahrungsgrads gelten')},
+ dclose:()=>closeDlg(),
+ steigern:()=>{if(ST()){stOpen=!stOpen;render();return}S.steig={on:true,senken:false,base:snap(),refund:{}};stOpen=false;commit();toast('Steigerungsmodus aktiv – Änderungen werden erst mit „Anwenden“ übernommen.')},
+ stdet:()=>{stOpen=!stOpen;render()},
+ stab:()=>{const st=ST();if(!st)return;const go=()=>{Object.assign(S,JSON.parse(JSON.stringify(st.base)));S.steig=null;commit();toast('Steigerung verworfen')};diffRows().length?confirmDlg('Alle Änderungen dieser Steigerung verwerfen?',go,'Verwerfen'):go()},
+ strf:(x,b)=>{ST().refund[x]=b.dataset.k==='1';commit()},
+ stok:()=>{const st=ST();if(!st)return;const rows=diffRows();if(!rows.length){S.steig=null;commit();toast('Keine Änderungen – Steigerungsmodus beendet');return}
+  if(rows.some(r=>r.ap<0&&st.refund[r.id]===undefined)){stOpen=true;render();return toast('Bitte bei jeder Senkung wählen, ob die AP zurückgegeben werden.')}
+  const vf=verf(rows),net=rows.reduce((a,r)=>a+r.ap,0)+vf;if(!S.frei&&C.ap.avail-vf<0)return toast('Dafür reichen die AP nicht, wenn die AP nicht zurückgegeben werden.');
+  S.apVerfallen=(+S.apVerfallen||0)+vf;S.steigLog.unshift({datum:new Date().toLocaleDateString('de-DE'),ap:net,eintraege:rows.map(r=>`${r.lab} ${r.from} → ${r.to}${r.ap<0?(st.refund[r.id]?' (AP zurück)':' (AP verfallen)'):''}`)});
+  S.steig=null;stOpen=false;commit();toast(`Steigerung angewendet: ${net} AP ausgegeben`)},cyes:()=>{closeDlg();CONF&&CONF()},
  neu:()=>confirmDlg('Einen neuen, leeren Helden anlegen? Der aktuelle Held wird ersetzt – speichere ihn vorher als Datei.',()=>{S=neuHeld();sel=null;commit();toast('Neuer Held angelegt')},'Neuer Held'),
  speichern:()=>{const j=JSON.stringify(S);dlgSet('Held speichern',`<p>Speichere deinen Helden als JSON-Datei. Falls der Download hier nicht klappt, kopiere den Text und füge ihn später unter „Laden“ wieder ein.</p><textarea id="jout" readonly style="font-size:13px;min-height:120px">${esc(j)}</textarea><p class="hint">Der Held wird zusätzlich automatisch in diesem Browser zwischengespeichert.</p>`,
   `<span class="sp"></span><button class="btn" data-a="dclose">Schließen</button><button class="btn" data-a="cp">Text kopieren</button><button class="btn p" data-a="dl">Datei herunterladen</button>`)},
@@ -758,15 +812,15 @@ const ACT={
   formDlg('Neu: '+KIND[k],itemFields(k),d,o=>{S.items.push({...d,...o,id:uid(),name:o.name||KIND[k]});commit()})},
  vadd:(x,b)=>{const key=b.dataset.k,id=$('sel-'+key).value,c=(key==='vor'?VORT:NACHT).find(v=>v.id===id);
   if(!c.frei&&!c.d&&S[key].some(v=>v.id===id))return toast(c.n+' ist bereits eingetragen');S[key].push({id,stufe:1,ap:0,d:''});commit()},
- sfadd:()=>{const c=SFK[+$('sel-sf').value];S.sf.push({t:c.t,n:c.n,stufe:c.n==='Muttersprache (Kultur)'?3:1,ap:0,d:''});commit()},
- vst:(x,b)=>{const key=b.dataset.k,v=S[key][+x],c=key==='sf'?sfCat(v):vCat(key,v);v.stufe=clamp((v.stufe||1)+(+b.dataset.d),1,c.max||1);commit()},
+ sfadd:()=>{if(needSt())return;const c=SFK[+$('sel-sf').value];S.sf.push({t:c.t,n:c.n,stufe:c.n==='Muttersprache (Kultur)'?3:1,ap:0,d:''});commit()},
+ vst:(x,b)=>{const key=b.dataset.k;if(key==='sf'&&(+b.dataset.d<0?!canLower():!canEdit()))return needSt();const v=S[key][+x],c=key==='sf'?sfCat(v):vCat(key,v);v.stufe=clamp((v.stufe||1)+(+b.dataset.d),1,c.max||1);commit()},
  vdel:(x,b)=>{S[b.dataset.k].splice(+x,1);commit()},
- zadd:()=>{const c=ZAU[+$('zcat').value];if(S.zauber.some(z=>z.n===c.n))return toast(c.n+' ist bereits bekannt');
-  if(!S.frei&&FAK[c.k]>C.ap.avail)return toast(`Nicht genug AP für die Aktivierung (${FAK[c.k]})`);
+ zadd:()=>{if(needSt())return;const c=ZAU[+$('zcat').value];if(S.zauber.some(z=>z.n===c.n))return toast(c.n+' ist bereits bekannt');
+  if(!S.frei&&FAK[c.k]>avEff())return toast(`Nicht genug AP für die Aktivierung (${FAK[c.k]})`);
   S.zauber.push({n:c.n,p:[...c.p],k:c.k,m:c.m,c:c.c,r:c.r,d:c.d,art:'Zauber',fw:0,notiz:''});commit();toast(c.n+' gelernt')},
  znew:()=>{const d={n:'',art:C.geweiht&&!C.zauberer?'Liturgie':'Zauber',k:'B',p:['MU','KL','IN'],m:'',c:'',r:'',d:'',notiz:'',fw:0};formDlg('Eigener Zauber / Liturgie',ZF,zIn(d),o=>{S.zauber.push({...d,...zOut(o),n:o.n||'Unbenannt'});commit()})},
  zedit:x=>{const z=S.zauber[+x];formDlg('Bearbeiten: '+z.n,ZF,zIn(z),o=>{Object.assign(z,zOut(o));commit()},()=>confirmDlg(`${z.n} entfernen?`,()=>{S.zauber.splice(+x,1);commit()},'Entfernen'))},
- tadd:()=>{const t=$('tcat').value;if(S.tricks.includes(t))return toast(t+' ist bereits bekannt');S.tricks.push(t);commit()},
+ tadd:()=>{if(needSt())return;const t=$('tcat').value;if(S.tricks.includes(t))return toast(t+' ist bereits bekannt');S.tricks.push(t);commit()},
  tdel:x=>{S.tricks.splice(+x,1);commit()},
  fsave:()=>{const o={};FORM.fields.forEach((f,i)=>{const v=$('ff'+i).value;o[f.k]=f.t==='num'?(v===''?0:+v):v});const fn=FORM.onSave;closeDlg();fn(o)},
  fdel:()=>{const fn=FORM.onDel;closeDlg();fn()}};
@@ -780,9 +834,16 @@ function merge(d,o){if(!o||typeof o!=='object')return d;for(const k of Object.ke
  else if(Array.isArray(dv)?Array.isArray(ov):(dv===null||ov===null||typeof ov===typeof dv))d[k]=ov}return d}
 function loadJson(t){try{const o=JSON.parse(t);if(!o||!o.eig)throw 0;S=merge(neuHeld(),o);sel=null;closeDlg();commit();toast('Held geladen: '+(S.name||'ohne Namen'))}catch{toast('Das ist keine gültige Heldendatei.')}}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},250)}
-function render(){C=calc();renderTop();$('main').innerHTML=({held:vHeld,ausruestung:vAus,fertigkeiten:vFert,kampf:vKampf,vorteile:vVN,zauber:vZau}[tab]||vHeld)();
+function render(){C=calc();renderTop();renderBar();$('main').innerHTML=({held:vHeld,ausruestung:vAus,fertigkeiten:vFert,kampf:vKampf,vorteile:vVN,zauber:vZau}[tab]||vHeld)();
  if(tab==='fertigkeiten'){$('q').value=Q;filt(Q)}}
 function commit(){save();render()}
+function renderBar(){const st=ST(),el=$('stbar');document.body.classList.toggle('stm',!!st);if(!st){el.hidden=true;el.innerHTML='';return}
+ const rows=diffRows(),cost=rows.filter(r=>r.ap>0).reduce((a,r)=>a+r.ap,0),back=rows.filter(r=>r.ap<0&&st.refund[r.id]===true).reduce((a,r)=>a-r.ap,0),vf=verf(rows),open=rows.filter(r=>r.ap<0&&st.refund[r.id]===undefined).length;
+ el.hidden=false;el.innerHTML=`<div class="in"><div class="row"><b class="cz">Steigerung</b><span class="sm">${rows.length} Änderung${rows.length===1?'':'en'}</span>
+ <span>Kosten <b class="num">${cost} AP</b></span>${back?`<span>zurück <b class="num">${back} AP</b></span>`:''}${vf?`<span>verfällt <b class="num">${vf} AP</b></span>`:''}<span>danach frei <b class="num ${C.ap.avail-vf<0?'warn':''}">${C.ap.avail-vf} AP</b></span>
+ <span class="sp"></span><label class="row sm" style="gap:6px"><input type="checkbox" id="stsenken" style="width:22px;min-height:22px" ${st.senken?'checked':''}> Senken erlauben</label>
+ <button class="btn s" data-a="stdet">${stOpen?'Liste ausblenden':'Änderungen'}${open?` <span class="badge" style="color:var(--warn)">${open} offen</span>`:''}</button><button class="btn s" data-a="stab">Verwerfen</button><button class="btn s p" data-a="stok">Anwenden</button></div>
+ ${stOpen?`<ul class="lst stl">${rows.length?rows.map(r=>`<li><span>${esc(r.lab)}: <b>${esc(r.from)} → ${esc(r.to)}</b></span><span class="row" style="gap:6px">${r.ap>=0?`<b class="num">${r.ap} AP</b>`:`<span class="num">−${-r.ap} AP</span><span class="seg2"><button class="${st.refund[r.id]===true?'on':''}" data-a="strf" data-x="${esc(r.id)}" data-k="1">AP zurück</button><button class="${st.refund[r.id]===false?'on':''}" data-a="strf" data-x="${esc(r.id)}" data-k="0">verfallen</button></span>`}</span></li>`).join(''):'<li class="mut">Noch keine Änderungen – nutze die + und − an den Werten.</li>'}</ul>`:''}</div>`}
 function setP(path,val){const ks=path.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}
 
 /* ---------- Ereignisse ---------- */
@@ -791,7 +852,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='q'){Q=el.value;filt(Q);return}
  if(el.dataset.b===undefined)return;const v=el.type==='checkbox'?el.checked:(el.type==='number'||el.dataset.n!==undefined)?(el.value===''?0:+el.value):el.value;
  setP(el.dataset.b,v);save();if(el.dataset.top!==undefined){C=calc();renderTop()}});
-document.addEventListener('change',e=>{const el=e.target;if(el.id==='papply'){PR.apply=el.checked;PR.res='';drawProbe();return}if(el.dataset.r!==undefined)render()});
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='stsenken'){S.steig.senken=el.checked;commit();return}if(el.id==='papply'){PR.apply=el.checked;PR.res='';drawProbe();return}if(el.dataset.r!==undefined)render()});
 dlg.addEventListener('close',()=>{PR=null});
 $('fImg').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();
  rd.onload=()=>{const im=new Image();im.onload=()=>{const M=720,sc=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
