@@ -200,6 +200,13 @@ body.stm main{padding-bottom:220px}
 <style>.svs{display:block;font-size:13px;color:#a99d7c}.svs.d{color:#f1c76a;font-weight:700}
 .tb.dirty{border-color:#f1c76a;color:#fff3cf;font-weight:700}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f1c76a;margin-right:7px;vertical-align:middle;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}</style>
+<style>
+.chipb{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:15px;display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
+.chipb small{font-size:12px;color:var(--mut)}.chipb.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}.chipb.on small{color:inherit;opacity:.85}
+.ptl li{justify-content:flex-start;gap:10px}.ptl li b{min-width:1.6em}
+.badge.warn{color:var(--warn);border-color:var(--warn)}
+#dlg h3{font-size:14px;margin:14px 0 6px;color:var(--gold)}
+</style>
 <script>{
 const EIG=['MU','KL','IN','CH','FF','GE','KO','KK'];
 const EIGN={MU:'Mut',KL:'Klugheit',IN:'Intuition',CH:'Charisma',FF:'Fingerfertigkeit',GE:'Gewandtheit',KO:'Konstitution',KK:'Körperkraft'};
@@ -388,6 +395,44 @@ const ICAT=[
  {kind:'sonst',name:'Kletterhaken',gew:.3},{kind:'sonst',name:'Helm',gew:1.5},{kind:'sonst',name:'Lederhandschuhe',gew:.2},
  {kind:'sonst',name:'Reisestiefel',gew:1},{kind:'sonst',name:'Umhang',gew:1},{kind:'sonst',name:'Amulett',gew:0},{kind:'sonst',name:'Ring',gew:0},
  {kind:'sonst',name:'Schreibzeug',gew:.3},{kind:'sonst',name:'Verbandszeug',gew:.2}];
+
+/* Manöver aus Kampf-Sonderfertigkeiten: Werte je Stufe I–III. at = AT/FK-Modifikator, vt = Verteidigung des Gegners, tp = TP-Bonus. Bitte mit dem Regelwerk abgleichen – im Reiter Kampf änderbar. */
+const MANDEF=[
+ {id:'finte',n:'Finte',sf:'Finte',typ:'nah',at:[-1,-2,-3],vt:[-2,-4,-6],tp:[0,0,0],txt:'Verteidigung des Gegners erschwert'},
+ {id:'wucht',n:'Wuchtschlag',sf:'Wuchtschlag',typ:'nah',at:[-2,-4,-6],vt:[0,0,0],tp:[2,4,6],txt:'Zusätzliche Trefferpunkte'},
+ {id:'praez',n:'Präziser Schuss/Wurf',sf:'Präziser',typ:'fern',at:[-2,-4,-6],vt:[0,0,0],tp:[2,4,6],txt:'Zusätzliche Trefferpunkte'},
+ {id:'tod',n:'Todesstoß',sf:'Todesstoß',typ:'nah',at:[-2,-2,-2],vt:[0,0,0],tp:[0,0,0],txt:'Wirkung bitte laut Regelwerk eintragen'}];
+/* Patzertabellen 2W6 (Ergebnis 2 bis 12) – Ausgangswerte, im Reiter Kampf anpassbar */
+const PATZER={
+ nah:['Waffe zerstört – unbrauchbar','Waffe schwer beschädigt – AT/PA −4 bis zur Reparatur','Waffe beschädigt – AT/PA −2 bis zur Reparatur','Waffe verloren – fällt zu Boden, Aufheben kostet eine Aktion','Waffe steckt fest – Freibekommen kostet eine Aktion','Sturz – Status liegend','Stolpern – nächste Handlung erschwert','Fuß verdreht – für einige KR GS und Verteidigung vermindert','Beule – eine Stufe Betäubung','Selbst verletzt – Schaden der eigenen Waffe','Schwer selbst verletzt – doppelter Schaden der eigenen Waffe'],
+ fern:['Waffe zerstört – unbrauchbar','Waffe schwer beschädigt – FK −4 bis zur Reparatur','Waffe beschädigt – FK −2 bis zur Reparatur','Waffe verloren – fällt zu Boden','Mechanik/Sehne blockiert – Nachladen dauert länger','Munition verloren','Fehlschuss weit daneben','Verbündeten getroffen – Schaden bei einem nahen Gefährten','Rückschlag – eine Stufe Betäubung','Selbst verletzt – halber Schaden der Waffe','Schwer selbst verletzt – voller Schaden der Waffe']};
+const PATZN={nah:'Nahkampf & Verteidigung',fern:'Fernkampf'};
+const CRIT={at:'Kritischer Treffer: TP verdoppelt, der Gegner darf sich nicht verteidigen.',fk:'Kritischer Treffer: TP verdoppelt, keine Verteidigung möglich.',pa:'Kritische Parade: sofort ein Passierschlag gegen den Gegner möglich.',aw:'Kritisches Ausweichen: sofort ein Passierschlag gegen den Gegner möglich.'};
+/* Fernkampf-Modifikatoren: [Bezeichnung, FK-Mod, TP-Mod] und Standardauswahl d */
+const FKMOD=[
+ {k:'dist',l:'Entfernung',o:[['nah',2,1],['mittel',0,0],['weit',-2,-1]],d:1},
+ {k:'gr',l:'Zielgröße',o:[['winzig',-8],['klein',-4],['mittel',0],['groß',4],['riesig',8]],d:2},
+ {k:'bz',l:'Bewegung des Ziels',o:[['steht still',2],['leichte Bewegung',0],['schnelle Bewegung',-2],['Ausweichbewegungen',-4]],d:1},
+ {k:'bs',l:'Bewegung des Schützen',o:[['steht',0],['geht',-2],['rennt',-4],['reitet im Schritt',-4],['reitet im Galopp',-8]],d:0},
+ {k:'sicht',l:'Sicht',o:[['klar',0],['leicht beeinträchtigt',-1],['Dämmerung / Dunst',-2],['stark beeinträchtigt',-3],['fast nichts zu sehen',-5]],d:0},
+ {k:'deck',l:'Deckung des Ziels',o:[['keine',0],['halbe',-2],['Dreiviertel',-4]],d:0},
+ {k:'get',l:'Ziel im Kampfgetümmel',o:[['nein',0],['ja',-2]],d:0}];
+/* Status: at/vt = Modifikator auf Angriff bzw. Verteidigung, tick = Schaden pro Kampfrunde */
+const STATUS=[
+ {id:'liegend',n:'Liegend',at:-4,vt:-4,txt:'AT und Verteidigung erschwert, Aufstehen kostet eine Aktion'},
+ {id:'ueberrascht',n:'Überrascht',txt:'In der ersten Kampfrunde keine Verteidigung möglich'},
+ {id:'eingeengt',n:'Eingeengt',txt:'Mittlere und lange Waffen erschwert (je nach Reichweite)'},
+ {id:'fixiert',n:'Fixiert',txt:'Kann sich nicht fortbewegen, Ausweichen nicht möglich'},
+ {id:'blind',n:'Blind',txt:'Sichtabhängige Proben stark erschwert oder unmöglich'},
+ {id:'blutend',n:'Blutend',tick:'1',txt:'Verliert jede Kampfrunde 1 LeP'},
+ {id:'brennend',n:'Brennend',tick:'1W6',txt:'Erleidet jede Kampfrunde Feuerschaden'},
+ {id:'vergiftet',n:'Vergiftet',list:'gifte',txt:'Wirkung je nach Gift'},
+ {id:'krank',n:'Krank',list:'krank',txt:'Wirkung je nach Krankheit'},
+ {id:'bewegungsunf',n:'Bewegungsunfähig',txt:'Kann sich nicht fortbewegen'},
+ {id:'handlungsunf',n:'Handlungsunfähig',txt:'Kann keine Handlungen ausführen'},
+ {id:'bewusstlos',n:'Bewusstlos',txt:'Handlungsunfähig, keine Verteidigung'},
+ {id:'unsichtbar',n:'Unsichtbar',txt:'Angriffe gegen den Helden erschwert'},
+ {id:'blutrausch',n:'Blutrausch',txt:'Kämpft ohne Rücksicht, keine Verteidigung'}];
 const IC={
  die:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9z"/><path d="M12 2.5V8m0 0 8.5-.5M12 8 3.5 7.5M12 8l5 8.5H7z"/></svg>',
  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
@@ -411,7 +456,7 @@ function neuHeld(){return{v:1,name:'',spieler:'',spezies:'Mensch',spWahl:{plus:'
  eig:Object.fromEntries(EIG.map(e=>[e,8])),tal:{},kt:{},vor:[],nach:[],sf:[],zauber:[],tricks:[],
  apLog:[],apManuell:0,apVerfallen:0,steigLog:[],steig:null,modus:'erschaffung',frei:false,leitAsp:'KL',leitKap:'MU',
  zukauf:{le:0,ae:0,ke:0},res:{le:null,ae:null,ke:null,schip:null},zust:{bet:0,fur:0,par:0,ver:0,schmerzPlus:0},
- orte:[{id:'koerper',n:'Am Körper',z:1},{id:'rucksack',n:'Rucksack',z:1},{id:'lager',n:'Reittier',z:0}],zu:{},items:[],slots:{},geld:{D:0,S:0,H:0,K:0}}}
+ haupthand:'rechts',status:{},gifte:[],krank:[],man:null,tabs:{},kostAuto:true,orte:[{id:'koerper',n:'Am Körper',z:1},{id:'rucksack',n:'Rucksack',z:1},{id:'lager',n:'Reittier',z:0}],zu:{},items:[],slots:{},geld:{D:0,S:0,H:0,K:0}}}
 
 function beispiel(){const h=neuHeld();
  Object.assign(h,{name:'Alara Sternwind',spezies:'Halbelf',spWahl:{plus:'IN',minus:''},kultur:'Mittelreich',profession:'Gildenmagierin',grad:2,
@@ -477,10 +522,12 @@ function ktWerte(k){const v=ktv(k.n),E=C.E,lm=Math.max(...k.l.map(e=>E[e])),b=x=
 function parseTP(s){const m=/^\s*(\d*)\s*[wWdD]\s*(\d+)\s*([+\-−]\s*\d+)?\s*$/.exec(s||'');if(!m)return null;
  return{n:+(m[1]||1),w:+m[2],z:m[3]?+m[3].replace(/\s/g,'').replace('−','-'):0}}
 function addTP(tp,b){const m=parseTP(tp);if(!m)return tp||'';const z=m.z+b;return`${m.n}W${m.w}${z?(z>0?'+':'')+z:''}`}
-function wWerte(it){const k=KT.find(x=>x.n===it.kt)||KT.find(x=>x.n==='Raufen'),w=ktWerte(k);
- if(it.kind==='fern')return{k,at:w.at,pa:null,tp:it.tp||''};
+const handOf=id=>S.slots.rechts===id?'rechts':S.slots.links===id?'links':null;
+function wWerte(it){const k=KT.find(x=>x.n===it.kt)||KT.find(x=>x.n==='Raufen'),w=ktWerte(k),h=handOf(it.id);
+ const neben=!!h&&h!==(S.haupthand||'rechts')&&it.kt!=='Schilde'&&!C.st('beidhaendig'),nm=neben?-4:0;
+ if(it.kind==='fern')return{k,at:w.at+nm,pa:null,tp:it.tp||'',neben};
  const bonus=Math.max(0,w.lm-(+it.ss||99));
- return{k,at:w.at+(+it.atm||0),pa:w.pa==null?null:w.pa+(+it.pam||0),tp:addTP(it.tp,bonus),bonus}}
+ return{k,at:w.at+(+it.atm||0)+nm,pa:w.pa==null?null:w.pa+(+it.pam||0)+nm,tp:addTP(it.tp,bonus),bonus,neben}}
 
 /* ---------- Steigern ---------- */
 const curV=(kind,key)=>kind==='zk'?(+S.zukauf[key]||0):kind==='eig'?S.eig[key]:kind==='tal'?(S.tal[key]||0):kind==='kt'?ktv(key):(S.zauber[key].fw||0);
@@ -606,6 +653,7 @@ function vHeld(){const sp=C.sp,E=C.E,ap=C.ap,W=checks();
  <section class="card"><h2>Zustände<span class="x">Abzug auf Proben: ${C.zus?'−'+C.zus:'keiner'}</span></h2><div class="zs">
   ${zrow('','Belastung',C.bel,`Rüstung ${C.belR}, Gewicht ${C.belG}`)}${zrow('schmerzPlus','Schmerz',C.schmerz,`aus LeP: ${ROM[C.sch]}`)}
   ${zrow('bet','Betäubung',+S.zust.bet||0)}${zrow('fur','Furcht',+S.zust.fur||0)}${zrow('par','Paralyse',+S.zust.par||0)}${zrow('ver','Verwirrung',+S.zust.ver||0)}</div>
+  <h3>Status</h3>${statusHtml()}
   <p class="hint">Schmerz ergibt sich automatisch aus den Lebenspunkten (¾, ½, ¼, 5 LeP); mit +/− kannst du ihn zusätzlich anpassen. Belastung wirkt nur auf betroffene Fertigkeiten und den Kampf.</p></section>
  <section class="card"><h2>Abenteuerpunkte</h2><ul class="lst">
   <li><span>Erfahrungsgrad ${esc(C.g.n)}</span><span class="num">${C.g.ap}</span></li><li><span>Erhaltene AP</span><span class="num">${sgn(ap.erh)}</span></li>
@@ -632,9 +680,9 @@ const slotOf=id=>(SLOTS.find(s=>S.slots[s[0]]===id)||[])[1];
 function wTable(){const ws=S.items.filter(i=>i.kind==='waffe'||i.kind==='fern').sort((x,y)=>(slotOf(y.id)?1:0)-(slotOf(x.id)?1:0));
  if(!ws.length)return'<p class="mut">Noch keine Waffen – füge sie im Reiter Ausrüstung hinzu.</p>';
  return`<div class="scroll"><table class="wt"><thead><tr><th>Waffe</th><th>Kampftechnik</th><th class="n">AT/FK</th><th class="n">PA</th><th class="n">TP</th><th>RW</th><th></th></tr></thead><tbody>${ws.map(it=>{const w=wWerte(it),s=slotOf(it.id);
-  return`<tr><td><b>${esc(it.name)}</b>${s?` <span class="badge">${esc(s)}</span>`:''}</td><td>${esc(it.kt)}</td><td class="n">${w.at}</td><td class="n">${w.pa??'–'}</td><td class="n">${esc(w.tp)}</td><td>${esc(it.kind==='fern'?it.rwf:it.rw)}${it.kind==='fern'?` <span class="sm mut">LZ ${esc(it.lz)}</span>`:''}</td>
-  <td class="n"><button class="btn s" data-a="pw" data-x="${it.id}">Angriff</button> <button class="btn s" data-a="dmg" data-x="${it.id}">Schaden</button></td></tr>`}).join('')}</tbody></table></div>
-  <p class="hint">TP enthalten den Schadensbonus: je Punkt der Leiteigenschaft über der Schadensschwelle +1.</p>`}
+  return`<tr><td><b>${esc(it.name)}</b>${s?` <span class="badge">${esc(s)}</span>`:''}${w.neben?' <span class="badge warn">Nebenhand −4</span>':''}</td><td>${esc(it.kt)}</td><td class="n">${w.at}</td><td class="n">${w.pa??'–'}</td><td class="n">${esc(w.tp)}</td><td>${esc(it.kind==='fern'?it.rwf:it.rw)}${it.kind==='fern'?` <span class="sm mut">LZ ${esc(it.lz)}</span>`:''}</td>
+  <td class="n"><button class="btn s" data-a="pw" data-x="${it.id}">Angriff</button> ${w.pa!=null?`<button class="btn s" data-a="pwp" data-x="${it.id}">Parade</button> `:''}<button class="btn s" data-a="dmg" data-x="${it.id}">Schaden</button></td></tr>`}).join('')}</tbody></table></div>
+  <p class="hint">TP enthalten den Schadensbonus: je Punkt der Leiteigenschaft über der Schadensschwelle +1. Eine Waffe in der Nebenhand ist um 4 erschwert (entfällt mit dem Vorteil Beidhändig, nicht bei Schilden).</p>`}
 const TRAGE={'':'nicht anlegbar',hand:'Hand (Waffe, Schild, Fackel …)',koerper:'Körper (Rüstung, Kleidung)',kopf:'Kopf',hals:'Hals',umhang:'Umhang',handschuhe:'Hände (Handschuhe)',ring:'Finger (Ring)',stiefel:'Füße (Stiefel)'};
 const SLOTT={helm:'kopf',hals:'hals',umhang:'umhang',ruestung:'koerper',rechts:'hand',links:'hand',hand:'handschuhe',ring1:'ring',ring2:'ring',stiefel:'stiefel'};
 function trage(it){if(it.trage!=null)return it.trage;if(it.kind==='waffe'||it.kind==='fern')return'hand';const n=(it.name||'').toLowerCase();
@@ -675,15 +723,33 @@ function ifilt(){const q=IQ.trim().toLowerCase();let any=false;
  document.querySelectorAll('.it[data-n]').forEach(r=>{const ok=(!q||r.dataset.n.includes(q))&&(!IK||(IK==='__eq'?r.dataset.e==='1':r.dataset.k===IK));r.hidden=!ok;if(ok)any=true});
  document.querySelectorAll('[data-og]').forEach(g=>{g.hidden=!!(q||IK)&&!g.querySelector('.it[data-n]:not([hidden])')});const n=$('inone');if(n)n.hidden=any||!(q||IK)}
 
+/* ---------- Status ---------- */
+const stOn=s=>s.list?(S[s.list]||[]).length>0:!!S.status[s.id];
+function statusHtml(){const act=STATUS.filter(stOn);
+ return`<div class="row" style="gap:6px">${STATUS.map(s=>`<button class="chipb ${stOn(s)?'on':''}" data-a="stt" data-x="${s.id}" title="${esc(s.txt)}">${s.n}${s.list?' +':''}</button>`).join('')}</div>
+ ${act.length?`<ul class="lst" style="margin-top:8px">${act.map(s=>`<li style="display:block"><b>${s.n}</b> <span class="sm mut">${esc(s.txt)}${s.at||s.vt?` · wird verrechnet: ${s.at?'AT/FK '+sgn(s.at):''}${s.at&&s.vt?', ':''}${s.vt?'Verteidigung '+sgn(s.vt):''}`:''}</span>
+  ${s.tick?`<button class="btn s" data-a="tick" data-x="${s.id}" style="margin-left:6px">Kampfrunde: −${s.tick} LeP</button>`:''}
+  ${s.list?`<ul class="lst" style="margin:4px 0 0 12px">${S[s.list].map((g,i)=>`<li><span>${esc(g.n)}${g.st?' · Stufe '+esc(g.st):''}${g.w?` <span class="sm mut">${esc(g.w)}</span>`:''}</span><button class="ib" data-a="gdel" data-k="${s.list}" data-x="${i}" aria-label="Eintrag entfernen">${IC.del}</button></li>`).join('')}</ul>`:''}</li>`).join('')}</ul>`:'<p class="sm mut" style="margin-top:6px">Kein Status aktiv.</p>'}`}
+let LASTHIT='';
+
 /* ---------- Tab: Kampf ---------- */
 function vKampf(){const m=C.zus+C.bel,arm=S.items.filter(i=>C.eq.has(i.id)&&i.kind==='ruestung');
  return`<div class="g g2"><section class="card"><h2>Lebenskraft im Kampf</h2><div class="res">${resRow('le','Lebensenergie','--le')}${C.zauberer?resRow('ae','Astralenergie','--ae'):''}${C.geweiht?resRow('ke','Karmaenergie','--ke'):''}</div>
   <div class="sg" style="margin-top:12px">${sv('Schmerz',ROM[C.schmerz])}${sv('Belastung',ROM[C.bel])}${sv('Abzug gesamt',m?'−'+m:'0','Zustände + Belastung')}</div>
-  <p class="hint">Weitere Zustände stellst du im Reiter Held ein.</p></section>
+  <p class="hint">Zustände stellst du im Reiter Held ein.</p></section>
  <section class="card"><h2>Kampfgrundwerte</h2><div class="sg">${sv('Initiative',C.ini,'+ 1W6')}${sv('Ausweichen',C.aw)}${sv('Rüstungsschutz',C.rs)}${sv('Wundschwelle',C.ws)}${sv('Seelenkraft',C.sk)}${sv('Zähigkeit',C.zk)}</div>
   <div class="row" style="margin-top:12px"><button class="btn" data-a="pini">${IC.die} Initiative</button><button class="btn" data-a="paw">${IC.die} Ausweichen</button></div>
   <h3>Angelegte Rüstung</h3>${arm.length?`<ul class="lst">${arm.map(i=>`<li><span>${esc(i.name)}${i.zus?` <span class="sm mut">${esc(i.zus)}</span>`:''}</span><span class="num">RS ${+i.rs||0} · BE ${+i.be||0}</span></li>`).join('')}</ul>`:'<p class="sm mut">keine</p>'}</section></div>
- <div class="g" style="margin-top:16px"><section class="card"><h2>Waffen</h2>${wTable()}</section></div>`}
+ <div class="g" style="margin-top:16px"><section class="card"><h2>Waffen</h2>${wTable()}</section></div>
+ <div class="g g2" style="margin-top:16px"><section class="card"><h2>Schaden einstecken</h2>
+  <div class="row" style="align-items:end"><label class="f" style="width:120px">Trefferpunkte<input id="hitTP" type="number" inputmode="numeric"></label><label class="row sm" style="gap:6px;min-height:44px"><input type="checkbox" id="hitRS" checked style="width:22px;min-height:22px"> Rüstungsschutz (${C.rs}) abziehen</label><button class="btn p" data-a="hit">Schaden nehmen</button></div>
+  <div class="row" style="align-items:end;margin-top:10px"><label class="f" style="width:120px">Heilung (LeP)<input id="healN" type="number" inputmode="numeric"></label><button class="btn" data-a="heal">Heilen</button></div>
+  ${LASTHIT?`<p class="rz sm" style="text-align:left">${LASTHIT}</p>`:''}<p class="hint">Schadenspunkte = Trefferpunkte − Rüstungsschutz. Wundschwelle ${C.ws}: Schaden darüber gilt nach der Optionalregel als Wunde.</p></section>
+ <section class="card"><h2>Status</h2>${statusHtml()}</section>
+ <section class="card"><h2>Kampfhaltung</h2><div class="fg"><label class="f">Haupthand<select data-b="haupthand" data-r>${opt('rechts','rechts',S.haupthand)}${opt('links','links',S.haupthand)}</select></label></div>
+  <ul class="lst" style="margin-top:8px">${['rechts','links'].map(h=>{const it=S.items.find(i=>i.id===S.slots[h]);return`<li><span>${h==='rechts'?'Rechte':'Linke'} Hand${h===S.haupthand?' (Haupthand)':' (Nebenhand)'}</span><b>${it?esc(it.name):'leer'}</b></li>`}).join('')}</ul>
+  <p class="hint">${C.st('beidhaendig')?'Vorteil Beidhändig: kein Abzug für die Nebenhand.':'Waffen in der Nebenhand: AT/PA −4 (Schilde ausgenommen). Der Vorteil Beidhändig hebt den Abzug auf.'} ${S.sf.some(x=>/beidhändiger kampf/i.test(x.n))?'Beidhändiger Kampf: zusätzlicher Angriff mit der zweiten Waffe laut Regelwerk.':''} Mit Schild parierst du über die Parade des Schilds in der Waffentabelle.</p>
+  <div class="row" style="margin-top:10px"><button class="btn" data-a="manlist">Manöver verwalten</button><button class="btn" data-a="patzlist">Patzertabellen</button></div></section></div>`}
 
 /* ---------- Tab: Kampftechniken ---------- */
 /* ---------- Tab 3: Fertigkeiten ---------- */
@@ -773,38 +839,91 @@ const ZF=[{k:'n',l:'Name',w:'w2'},{k:'art',l:'Art',t:'sel',o:['Zauber','Ritual',
 const zIn=z=>({...z,p0:z.p[0],p1:z.p[1],p2:z.p[2]}),zOut=o=>{const{p0,p1,p2,...r}=o;return{...r,p:[p0,p1,p2]}};
 
 /* Probenwürfel */
-function openProbe(cfg){PR={mod:0,apply:true,res:'',...cfg};drawProbe()}
-const abzug=()=>PR.apply?C.zus+(PR.bel?C.bel:0):0;
-function drawProbe(){const z=C.zus+(PR.bel?C.bel:0),m=PR.mod-abzug();let tg='';
+const manList=()=>S.man||MANDEF;
+const sfLvl=x=>{const c=sfCat(x);if(c&&c.max>1)return x.stufe||1;const m=/\b(III|II|I)\b/.exec(x.n);return m?m[1].length:(x.stufe||1)};
+function heroMan(typ){return manList().filter(m=>m.typ===typ).map(m=>{const key=(m.sf||m.n).toLowerCase(),x=S.sf.find(s=>s.n.toLowerCase().includes(key));return x?{m,l:clamp(sfLvl(x),1,3)}:null}).filter(Boolean)}
+const stMod=k=>STATUS.reduce((a,s)=>a+(S.status[s.id]&&s[k]?s[k]:0),0);
+const potAbzug=()=>{let z=C.zus+(PR.bel?C.bel:0);if(PR.kind==='at'||PR.kind==='fk')z-=stMod('at');if(PR.kind==='pa'||PR.kind==='aw')z-=stMod('vt');return z};
+const abzug=()=>PR.apply?potAbzug():0;
+const manOf=()=>PR.man?heroMan(PR.kind==='fk'?'fern':'nah').find(x=>x.m.id===PR.man)||null:null;
+const fkAt=()=>PR.kind==='fk'?FKMOD.reduce((a,f)=>a+(f.o[PR.fk[f.k]]||[0,0])[1],0):0;
+const fkTp=()=>PR.kind==='fk'?((FKMOD[0].o[PR.fk.dist]||[0,0,0])[2]||0):0;
+const totMod=()=>{const mm=manOf();return PR.mod-abzug()+(mm?mm.m.at[mm.l-1]:0)+fkAt()};
+const begabt=n=>S.vor.some(v=>v.id==='begabung'&&(v.d||'').toLowerCase().split(/[,;\/]/).map(s=>s.trim()).includes(n.toLowerCase()));
+const qsOf=fp=>Math.min(6,Math.max(1,Math.ceil(Math.max(0,fp)/3)));
+function routine(){const t=PR.mod-abzug();if(t<-3||t>3)return{ok:false,w:'nur bei einem Modifikator zwischen −3 und +3'};
+ if(PR.p.some(e=>C.E[e]<13))return{ok:false,w:'alle drei Probeneigenschaften müssen mindestens 13 sein'};
+ const need={3:1,2:4,1:7,0:10,'-1':13,'-2':16,'-3':19}[t];if(PR.fw<need)return{ok:false,w:`bei ${sgn(t)} ist mindestens FW ${need} nötig`};
+ return{ok:true,qs:Math.ceil(qsOf(PR.fw)/2)}}
+function openProbe(cfg){PR={mod:0,apply:true,man:'',fk:{},d:null,res:'',extra:'',...cfg};
+ if(PR.kind==='fk')FKMOD.forEach(f=>PR.fk[f.k]=f.d);
+ if(PR.kind==='zau'){const m=/(\d+)/.exec(PR.z.c||'');PR.kost=m?+m[1]:0;PR.kostAuto=S.kostAuto!==false;PR.kostDone=0}
+ drawProbe()}
+function drawProbe(){const z=potAbzug(),m=totMod(),mm=manOf();let tg='',ctl='';
  if(PR.typ==='3w20')tg=PR.p.map(e=>`<span>${e} ${C.E[e]}${m?` → <b>${C.E[e]+m}</b>`:''}</span>`).join('')+`<span>FW ${PR.fw}</span>`;
  if(PR.typ==='1w20')tg=`<span>Zielwert ${PR.ziel}${m?` → <b>${PR.ziel+m}</b>`:''}</span>`;
  if(PR.typ==='ini')tg=`<span>Initiative ${C.ini} + 1W6</span>`;if(PR.typ==='dmg')tg=`<span>Trefferpunkte ${esc(PR.tp)}</span>`;
- const ctl=PR.typ==='3w20'||PR.typ==='1w20'?`<div class="row" style="justify-content:center"><span>Erleichterung / Erschwernis</span><span class="stp"><button data-a="pm" data-x="-1" aria-label="erschweren">−</button><b>${sgn(PR.mod)}</b><button data-a="pm" data-x="1" aria-label="erleichtern">+</button></span></div>
-  ${z?`<label class="row" style="justify-content:center;margin-top:8px"><input type="checkbox" id="papply" style="width:22px;min-height:22px" ${PR.apply?'checked':''}> Zustände${PR.bel&&C.bel?' &amp; Belastung':''} anwenden (−${z})</label>`:''}`:'';
- dlgSet(PR.title,`${ctl}<div class="tgts" style="margin-top:12px">${tg}</div><div id="pres">${PR.res}</div>`,
-  `${PR.tp&&PR.typ==='1w20'?'<button class="btn" data-a="pdmg">Schaden würfeln</button>':''}<span class="sp"></span><button class="btn" data-a="dclose">Schließen</button><button class="btn p" data-a="proll">${IC.die} Würfeln</button>`)}
+ if(PR.typ==='3w20'||PR.typ==='1w20'){
+  ctl+=`<div class="row" style="justify-content:center"><span>Erleichterung / Erschwernis</span><span class="stp"><button data-a="pm" data-x="-1" aria-label="erschweren">−</button><b>${sgn(PR.mod)}</b><button data-a="pm" data-x="1" aria-label="erleichtern">+</button></span></div>`;
+  if(z)ctl+=`<label class="row" style="justify-content:center;margin-top:6px"><input type="checkbox" id="papply" style="width:22px;min-height:22px" ${PR.apply?'checked':''}> Zustände, Status${PR.bel&&C.bel?' &amp; Belastung':''} anwenden (${z>0?'−'+z:'+'+(-z)})</label>`}
+ if(PR.kind==='at'||PR.kind==='fk'){const L=heroMan(PR.kind==='fk'?'fern':'nah');
+  if(L.length)ctl+=`<h3>Manöver</h3><div class="row">${L.map(({m,l})=>`<button class="chipb ${PR.man===m.id?'on':''}" data-a="pman" data-x="${esc(m.id)}">${esc(m.n)} ${ROM[l]}<small>${m.at[l-1]?(PR.kind==='fk'?'FK ':'AT ')+sgn(m.at[l-1]):''}${m.vt[l-1]?' · Gegner-Verteidigung '+sgn(m.vt[l-1]):''}${m.tp[l-1]?' · TP '+sgn(m.tp[l-1]):''}</small></button>`).join('')}</div>`}
+ if(PR.kind==='fk')ctl+=`<h3>Fernkampf-Modifikatoren <span class="mut sm">(gesamt ${sgn(fkAt())}${fkTp()?', TP '+sgn(fkTp()):''})</span></h3><div class="fg">${FKMOD.map(f=>`<label class="f">${f.l}<select id="fk-${f.k}">${f.o.map((o,i)=>`<option value="${i}" ${PR.fk[f.k]===i?'selected':''}>${esc(o[0])} (${sgn(o[1])}${o[2]?', TP '+sgn(o[2]):''})</option>`).join('')}</select></label>`).join('')}</div>
+  ${PR.mun!=null?`<label class="row sm" style="margin-top:8px"><input type="checkbox" id="pmun" style="width:22px;min-height:22px" ${PR.munAuto?'checked':''}> Munition abziehen (noch ${PR.mun})</label>`:''}`;
+ if(PR.kind==='zau'){const en=PR.en==='ke'?'KaP':'AsP';ctl+=`<h3>Kosten</h3><div class="row"><label class="f" style="width:120px">${en}<input id="pkost" type="number" inputmode="numeric" value="${PR.kost}"></label>
+  <label class="row sm" style="gap:6px"><input type="checkbox" id="pkauto" style="width:22px;min-height:22px" ${PR.kostAuto?'checked':''}> nach dem Wurf automatisch abziehen (misslungen: Hälfte)</label></div><p class="hint">Katalogangabe: ${esc(PR.z.c||'–')} · verfügbar ${C.cur(PR.en)} / ${C[PR.en]} ${en}</p>`}
+ if(PR.typ==='3w20'){const r=routine();ctl+=`<p class="hint" style="text-align:center">${r.ok?`<b>Routineprobe möglich:</b> QS ${r.qs} ohne Würfeln. <button class="btn s" data-a="prout">Routine nehmen</button>`:`Routineprobe nicht möglich – ${r.w}.`}</p>`;
+  if(PR.beg)ctl+=`<p class="hint" style="text-align:center">Begabung: Nach dem Wurf darf ein Würfel neu gewürfelt werden.</p>`}
+ dlgSet(PR.title,`${ctl}<div class="tgts" style="margin-top:12px">${tg}</div><div id="pres">${PR.res}${PR.extra}</div>`,
+  `${PR.tp&&(PR.kind==='at'||PR.kind==='fk')?'<button class="btn" data-a="pdmg">Schaden würfeln</button>':''}<span class="sp"></span><button class="btn" data-a="dclose">Schließen</button><button class="btn p" data-a="proll">${IC.die} Würfeln</button>`)}
 function rollTP(tp){const p=parseTP(tp);if(!p)return null;const ds=Array.from({length:p.n},()=>rnd(p.w));return{ds,p,sum:ds.reduce((a,b)=>a+b,0)+p.z}}
 const d20=(x,bad,lab)=>`<div><div class="die ${bad?'bad':''} ${x===1?'k':''}">${x}</div>${lab?`<span class="sm mut" style="display:block;text-align:center">${lab}</span>`:''}</div>`;
-function tpHtml(r){return r?`<div class="dice">${r.ds.map(x=>`<div class="die w6">${x}</div>`).join('')}</div><p class="rz">${r.sum} Trefferpunkte <span class="sm mut">(${r.ds.join('+')}${r.p.z?sgn(r.p.z).replace('±0',''):''})</span></p>`:'<p class="warn">Trefferpunkte nicht lesbar – Format z. B. 1W6+4.</p>'}
-function doRoll(){const m=PR.mod-abzug();let h='';
- if(PR.typ==='3w20'){const d=[rnd(20),rnd(20),rnd(20)],need=PR.p.map(e=>C.E[e]+m);let fp=PR.fw;d.forEach((x,i)=>{if(x>need[i])fp-=x-need[i]});
-  const ones=d.filter(x=>x===1).length,tw=d.filter(x=>x===20).length;let ok=fp>=0,pre='';
-  if(ones>=2){ok=true;pre='Kritischer Erfolg! '}else if(tw>=2){ok=false;pre='Patzer! '}
-  const qs=ok?Math.min(6,Math.max(1,Math.ceil(Math.max(0,fp)/3))):0;
-  h=`<div class="dice">${d.map((x,i)=>d20(x,x>need[i],PR.p[i]+' '+need[i])).join('')}</div><p class="rz ${ok?'okc':'warn'}">${pre}${ok?`Gelungen – QS ${qs}${fp>=0?` <span class="sm">(${fp} FP übrig)</span>`:''}`:`Misslungen${fp<0?` <span class="sm">(${fp} FP)</span>`:''}`}</p>`}
- else if(PR.typ==='1w20'){const ziel=PR.ziel+m,d=rnd(20);let t,ok;
-  if(d===1){const b=rnd(20);ok=true;t=b<=ziel?`Kritischer Erfolg! <span class="sm">(bestätigt mit ${b})</span>`:`Gelungen <span class="sm">(kritisch nicht bestätigt: ${b})</span>`;PR.krit=b<=ziel}
-  else if(d===20){const b=rnd(20);ok=false;t=b>ziel?`Patzer! <span class="sm">(bestätigt mit ${b})</span>`:`Misslungen <span class="sm">(Patzer nicht bestätigt: ${b})</span>`}
-  else{ok=d<=ziel;t=ok?'Gelungen':'Misslungen';PR.krit=false}
-  h=`<div class="dice">${d20(d,!ok,'Ziel '+ziel)}</div><p class="rz ${ok?'okc':'warn'}">${t}</p>`}
- else if(PR.typ==='ini'){const w=rnd(6);h=`<div class="dice"><div class="die w6">${w}</div></div><p class="rz">Initiative ${C.ini+w}</p>`}
- else if(PR.typ==='dmg')h=tpHtml(rollTP(PR.tp));
- PR.res=h;$('pres').innerHTML=h}
+function tpHtml(r,tp){return r?`<div class="dice">${r.ds.map(x=>`<div class="die w6">${x}</div>`).join('')}</div><p class="rz">${r.sum} Trefferpunkte <span class="sm mut">(${esc(tp||'')}: ${r.ds.join('+')}${r.p.z?sgn(r.p.z).replace('±0',''):''})</span></p>`:'<p class="warn">Trefferpunkte nicht lesbar – Format z. B. 1W6+4.</p>'}
+function kosten(ok){if(PR.kind!=='zau'||!PR.kostAuto||!PR.kost)return'';const want=ok?PR.kost:Math.ceil(PR.kost/2),delta=want-PR.kostDone,en=PR.en;
+ if(delta){S.res[en]=Math.max(0,C.cur(en)-delta);PR.kostDone=want;commit()}return`<p class="rz sm">${en==='ke'?'KaP':'AsP'} −${want}${ok?'':' (Hälfte)'} · jetzt ${C.cur(en)} / ${C[en]} <button class="btn s" data-a="pkundo">rückgängig</button></p>`}
+function res3(){const m=PR.rm,need=PR.p.map(e=>C.E[e]+m),d=PR.d;let fp=PR.fw;d.forEach((x,i)=>{if(x>need[i])fp-=x-need[i]});
+ const ones=d.filter(x=>x===1).length,tw=d.filter(x=>x===20).length;let ok=fp>=0,pre='';if(ones>=2){ok=true;pre='Kritischer Erfolg! '}else if(tw>=2){ok=false;pre='Patzer! '}
+ return`<div class="dice">${d.map((x,i)=>d20(x,x>need[i],PR.p[i]+' '+need[i])).join('')}</div><p class="rz ${ok?'okc':'warn'}">${pre}${ok?`Gelungen – QS ${qsOf(fp)}${fp>=0?` <span class="sm">(${fp} FP übrig)</span>`:''}`:`Misslungen${fp<0?` <span class="sm">(${fp} FP)</span>`:''}`}</p>
+ ${PR.beg&&!PR.begUsed?'<p style="text-align:center"><button class="btn s" data-a="pbeg">Begabung nutzen: schlechtesten Würfel neu würfeln</button></p>':PR.begUsed?'<p class="hint" style="text-align:center">Begabung genutzt – das bessere Ergebnis zählt.</p>':''}${kosten(ok)}`}
+function doRoll(){PR.extra='';PR.rm=totMod();const m=PR.rm;
+ if(PR.typ==='3w20'){PR.d=[rnd(20),rnd(20),rnd(20)];PR.begUsed=false;PR.res=res3()}
+ else if(PR.typ==='1w20'){const ziel=PR.ziel+m,d=rnd(20);let t,ok,crit=false,pz=false;
+  if(d===1){const b=rnd(20);ok=true;crit=b<=ziel;t=crit?`Kritischer Erfolg! <span class="sm">(bestätigt mit ${b})</span>`:`Gelungen <span class="sm">(kritisch nicht bestätigt: ${b})</span>`}
+  else if(d===20){const b=rnd(20);ok=false;pz=b>ziel;t=pz?`Patzer! <span class="sm">(bestätigt mit ${b})</span>`:`Misslungen <span class="sm">(Patzer nicht bestätigt: ${b})</span>`}
+  else{ok=d<=ziel;t=ok?'Gelungen':'Misslungen'}
+  PR.krit=crit;const mm=manOf();let x='';
+  if(crit&&CRIT[PR.kind])x+=`<p class="hint okc" style="text-align:center">${CRIT[PR.kind]}</p>`;
+  if(ok&&mm&&mm.m.vt[mm.l-1])x+=`<p class="hint" style="text-align:center">${esc(mm.m.n)}: Verteidigung des Gegners ${sgn(mm.m.vt[mm.l-1])}</p>`;
+  if(pz&&['at','pa','aw','fk'].includes(PR.kind))x+=`<p style="text-align:center"><button class="btn s" data-a="ppatz">Patzertabelle würfeln (2W6)</button> <button class="btn s" data-a="ptab">Tabelle ansehen</button></p>`;
+  if(PR.kind==='fk'&&PR.mun!=null&&PR.munAuto){const it=S.items.find(i=>i.id===PR.wid);if(it&&PR.mun>0){PR.mun--;it.mun=String(it.mun).replace(/\d+/,PR.mun);commit();x+=`<p class="hint" style="text-align:center">Munition: noch ${PR.mun}</p>`}else if(PR.mun<=0)x+='<p class="hint warn" style="text-align:center">Keine Munition mehr!</p>'}
+  PR.res=`<div class="dice">${d20(d,!ok,'Ziel '+ziel)}</div><p class="rz ${ok?'okc':'warn'}">${t}</p>${x}`}
+ else if(PR.typ==='ini'){const w=rnd(6);PR.res=`<div class="dice"><div class="die w6">${w}</div></div><p class="rz">Initiative ${C.ini+w}</p>`}
+ else if(PR.typ==='dmg')PR.res=tpHtml(rollTP(PR.tp),PR.tp);
+ $('pres').innerHTML=PR.res}
+const patzTab=t=>(S.tabs&&S.tabs[t])||PATZER[t];
+const tabHtml=t=>`<h3>Patzertabelle ${PATZN[t]}</h3><ol class="lst ptl">${patzTab(t).map((x,i)=>`<li><b class="num">${i+2}</b><span>${esc(x)}</span></li>`).join('')}</ol>`;
 
 /* ---------- Aktionen ---------- */
 const ACT={
  modus:x=>{if(ST()&&x!=='spiel')return toast('Erst die laufende Steigerung anwenden oder verwerfen.');S.modus=x;commit();toast(x==='spiel'?'Spielmodus: Steigern nach den Regeln für erfahrene Helden':'Erschaffungsmodus: Grenzen des Erfahrungsgrads gelten')},
  dclose:()=>closeDlg(),
+ stt:x=>{const s=STATUS.find(q=>q.id===x);if(s.list)return formDlg(s.n+': Eintrag hinzufügen',[{k:'n',l:s.list==='gifte'?'Gift':'Krankheit',w:'w2'},{k:'st',l:'Stufe'},{k:'w',l:'Wirkung / Dauer',w:'w2'}],{n:'',st:'',w:''},o=>{S[s.list].push(o);commit()});S.status[x]=!S.status[x];commit()},
+ gdel:(x,b)=>{S[b.dataset.k].splice(+x,1);commit()},
+ tick:x=>{const s=STATUS.find(q=>q.id===x),r=rollTP(s.tick.includes('W')?s.tick:'0W6+'+s.tick),n=s.tick.includes('W')?r.sum:+s.tick;S.res.le=C.cur('le')-n;commit();toast(`${s.n}: −${n} LeP`)},
+ hit:()=>{const tp=+$('hitTP').value;if(!tp)return toast('Bitte Trefferpunkte eingeben');const rs=$('hitRS').checked?C.rs:0,sp=Math.max(0,tp-rs),le=C.cur('le')-sp;S.res.le=le;
+  LASTHIT=`${tp} TP − RS ${rs} = <b>${sp} SP</b> → LeP ${le} / ${C.le}${sp>C.ws?' · <span class="warn">über der Wundschwelle</span>':''}`;commit()},
+ heal:()=>{const n=+$('healN').value;if(!n)return toast('Bitte LeP eingeben');const v=Math.min(C.le,C.cur('le')+n);S.res.le=v;LASTHIT=`Geheilt: +${n} LeP → ${v} / ${C.le}`;commit()},
+ manlist:()=>{const L=manList();dlgSet('Manöver verwalten',`<p class="sm">Manöver erscheinen im Angriffsdialog, wenn dein Held eine Sonderfertigkeit hat, deren Name den Suchbegriff enthält. Die Stufe kommt aus der Sonderfertigkeit.</p><ul class="lst">${L.map((m,i)=>`<li><span><b>${esc(m.n)}</b> <span class="sm mut">${m.typ==='fern'?'Fernkampf':'Nahkampf'} · AT ${m.at.map(sgn).join('/')} · Gegner ${m.vt.map(sgn).join('/')} · TP ${m.tp.map(sgn).join('/')}</span></span><button class="ib" data-a="manedit" data-x="${i}" aria-label="Bearbeiten">${IC.edit}</button></li>`).join('')}</ul>`,
+  '<button class="btn d" data-a="manreset">Standard wiederherstellen</button><span class="sp"></span><button class="btn" data-a="manedit" data-x="neu">Neues Manöver</button><button class="btn p" data-a="dclose">Fertig</button>')},
+ manedit:x=>{const L=JSON.parse(JSON.stringify(manList())),neu=x==='neu',m=neu?{id:'m'+uid(),n:'',sf:'',typ:'nah',at:[0,0,0],vt:[0,0,0],tp:[0,0,0],txt:''}:L[+x];
+  const o={n:m.n,sf:m.sf,typ:m.typ,txt:m.txt};[0,1,2].forEach(i=>{o['at'+i]=m.at[i];o['vt'+i]=m.vt[i];o['tp'+i]=m.tp[i]});
+  const f=[{k:'n',l:'Name',w:'w2'},{k:'sf',l:'Erkennen an SF-Name'},{k:'typ',l:'Art',t:'sel',o:[['nah','Nahkampf'],['fern','Fernkampf']]}];[0,1,2].forEach(i=>f.push({k:'at'+i,l:`AT/FK ${ROM[i+1]}`,t:'num'},{k:'vt'+i,l:`Gegner-Vert. ${ROM[i+1]}`,t:'num'},{k:'tp'+i,l:`TP ${ROM[i+1]}`,t:'num'}));f.push({k:'txt',l:'Beschreibung',t:'area'});
+  formDlg(neu?'Neues Manöver':'Manöver: '+m.n,f,o,r=>{const nm={id:m.id,n:r.n||'Manöver',sf:r.sf||r.n,typ:r.typ,txt:r.txt,at:[r.at0,r.at1,r.at2],vt:[r.vt0,r.vt1,r.vt2],tp:[r.tp0,r.tp1,r.tp2]};if(neu)L.push(nm);else L[+x]=nm;S.man=L;commit();ACT.manlist()},neu?null:()=>{L.splice(+x,1);S.man=L;commit();ACT.manlist()})},
+ manreset:()=>{S.man=null;commit();ACT.manlist();toast('Manöver auf Standard zurückgesetzt')},
+ patzlist:()=>dlgSet('Patzertabellen',`${Object.keys(PATZER).map(t=>`${tabHtml(t)}<div class="row"><button class="btn s" data-a="patzroll" data-x="${t}">2W6 würfeln</button><button class="btn s" data-a="patzedit" data-x="${t}">Bearbeiten</button><span id="pz-${t}" class="sm"></span></div>`).join('')}<p class="hint">Kritische Erfolge: ${esc(CRIT.at)} ${esc(CRIT.pa)}</p>`,'<button class="btn d" data-a="patzreset">Standard wiederherstellen</button><span class="sp"></span><button class="btn p" data-a="dclose">Schließen</button>'),
+ patzroll:x=>{const a=rnd(6),b=rnd(6);$('pz-'+x).innerHTML=`<b>${a} + ${b} = ${a+b}:</b> ${esc(patzTab(x)[a+b-2])}`},
+ patzedit:x=>formDlg('Patzertabelle '+PATZN[x],[{k:'t',l:'Eine Zeile je Ergebnis, von 2 bis 12 (11 Zeilen)',t:'area'}],{t:patzTab(x).join('\n')},o=>{const L=o.t.split('\n').map(s=>s.trim()).filter(Boolean);if(L.length!==11){toast(`Es müssen genau 11 Zeilen sein (jetzt ${L.length}).`);return}S.tabs[x]=L;commit();ACT.patzlist()}),
+ patzreset:()=>{S.tabs={};commit();ACT.patzlist();toast('Patzertabellen zurückgesetzt')},
  otog:x=>{S.zu[x]=!S.zu[x];commit()},
  oadd:()=>{const n=$('onew').value.trim();if(!n)return toast('Bitte einen Namen für den Ort eingeben');S.orte.push({id:'o'+uid(),n,z:$('oz').checked?1:0});commit();toast(`Ort „${n}“ hinzugefügt`)},
  odel:x=>{const o=S.orte[+x];if(!o||o.id==='koerper')return;const L=S.items.filter(i=>i.ort===o.id&&!C.eq.has(i.id));
@@ -844,15 +963,23 @@ const ACT={
   for(const k of['le','ae','ke']){const cb=$('r-'+k);if(!cb||!cb.checked)continue;const[a,b,l]=map[k],w=rnd(6),g=Math.max(0,w+C.st(a)-C.st(b)+mm),bef=C.cur(k);
    S.res[k]=Math.min(C[k],bef+g);out.push(`<li><span>${l}: 1W6 = ${w}${C.st(a)-C.st(b)+mm?' '+sgn(C.st(a)-C.st(b)+mm):''}</span><b>+${Math.min(C[k],bef+g)-bef} → ${Math.min(C[k],bef+g)}</b></li>`)}
   commit();$('rres').innerHTML=`<ul class="lst" style="margin-top:12px">${out.join('')||'<li>Nichts ausgewählt.</li>'}</ul>`},
- pe:x=>openProbe({typ:'1w20',title:'Eigenschaftsprobe: '+EIGN[x],ziel:C.E[x]}),
- pt:x=>{const t=TAL.find(t=>t.n===x);openProbe({typ:'3w20',title:'Probe: '+t.n,p:t.p,fw:S.tal[t.n]||0,bel:t.bel})},
- pz:x=>{const z=S.zauber[+x];openProbe({typ:'3w20',title:`${z.art}: ${z.n}`,p:z.p,fw:z.fw||0})},
- pk:(x,b)=>{const k=KT.find(k=>k.n===x),w=ktWerte(k),pa=b.dataset.k==='pa';openProbe({typ:'1w20',title:`${pa?'Parade':k.fern?'Fernkampf':'Attacke'}: ${k.n}`,ziel:pa?w.pa:w.at,bel:true})},
- pw:x=>{const it=S.items.find(i=>i.id===x),w=wWerte(it);openProbe({typ:'1w20',title:`${it.kind==='fern'?'Fernkampf':'Attacke'}: ${it.name}`,ziel:w.at,bel:true,tp:w.tp})},
+ pe:x=>openProbe({typ:'1w20',kind:'eig',title:'Eigenschaftsprobe: '+EIGN[x],ziel:C.E[x]}),
+ pt:x=>{const t=TAL.find(t=>t.n===x);openProbe({typ:'3w20',kind:'fert',title:'Probe: '+t.n,p:t.p,fw:S.tal[t.n]||0,bel:t.bel,beg:begabt(t.n)})},
+ pz:x=>{const z=S.zauber[+x],lit=z.art==='Liturgie'||z.art==='Zeremonie';openProbe({typ:'3w20',kind:'zau',title:`${z.art}: ${z.n}`,p:z.p,fw:z.fw||0,z,en:lit?'ke':'ae',beg:begabt(z.n)})},
+ pk:(x,b)=>{const k=KT.find(k=>k.n===x),w=ktWerte(k),pa=b.dataset.k==='pa';openProbe({typ:'1w20',kind:pa?'pa':k.fern?'fk':'at',title:`${pa?'Parade':k.fern?'Fernkampf':'Attacke'}: ${k.n}`,ziel:pa?w.pa:w.at,bel:true})},
+ pw:x=>{const it=S.items.find(i=>i.id===x),w=wWerte(it),fern=it.kind==='fern',mn=/(\d+)/.exec(it.mun||'');
+  openProbe({typ:'1w20',kind:fern?'fk':'at',title:`${fern?'Fernkampf':'Attacke'}: ${it.name}`,ziel:w.at,bel:true,tp:w.tp,wid:it.id,mun:fern&&mn?+mn[1]:null,munAuto:true})},
+ pwp:x=>{const it=S.items.find(i=>i.id===x),w=wWerte(it);openProbe({typ:'1w20',kind:'pa',title:'Parade: '+it.name,ziel:w.pa,bel:true})},
  dmg:x=>{const it=S.items.find(i=>i.id===x);openProbe({typ:'dmg',title:'Schaden: '+it.name,tp:wWerte(it).tp})},
- pdmg:()=>{const r=rollTP(PR.tp);let h=tpHtml(r);if(r&&PR.krit)h+=`<p class="rz okc">Kritischer Treffer: ${r.sum*2} TP (verdoppelt)</p>`;$('pres').innerHTML=PR.res+h},
- pini:()=>openProbe({typ:'ini',title:'Initiative'}),paw:()=>openProbe({typ:'1w20',title:'Ausweichen',ziel:C.aw,bel:true}),
- pm:x=>{PR.mod=clamp(PR.mod+(+x),-10,10);PR.res='';drawProbe()},proll:()=>doRoll(),
+ pdmg:()=>{const mm=manOf(),b=(mm?mm.m.tp[mm.l-1]:0)+fkTp(),tp=addTP(PR.tp,b),r=rollTP(tp);let h=tpHtml(r,tp);if(r&&PR.krit)h+=`<p class="rz okc">Kritischer Treffer: ${r.sum*2} TP (verdoppelt)</p>`;PR.extra+=h;$('pres').innerHTML=PR.res+PR.extra},
+ ppatz:()=>{const t=PR.kind==='fk'?'fern':'nah',a=rnd(6),b=rnd(6);PR.extra+=`<div class="dice"><div class="die w6">${a}</div><div class="die w6">${b}</div></div><p class="rz warn">${a+b}: ${esc(patzTab(t)[a+b-2])}</p>`;$('pres').innerHTML=PR.res+PR.extra},
+ ptab:()=>{PR.extra+=tabHtml(PR.kind==='fk'?'fern':'nah');$('pres').innerHTML=PR.res+PR.extra},
+ pman:x=>{PR.man=PR.man===x?'':x;PR.res='';PR.extra='';drawProbe()},
+ prout:()=>{const r=routine();PR.res=`<p class="rz okc">Routineprobe: gelungen mit QS ${r.qs}</p>`+kosten(true);PR.extra='';$('pres').innerHTML=PR.res},
+ pbeg:()=>{const need=PR.p.map(e=>C.E[e]+PR.rm);let i=0,w=-99;PR.d.forEach((x,j)=>{const o=x-need[j];if(o>w||(o===w&&x>PR.d[i])){w=o;i=j}});const old=PR.d[i],n=rnd(20);PR.d[i]=Math.min(old,n);PR.begUsed=true;PR.res=res3()+`<p class="hint" style="text-align:center">${PR.p[i]}: ${old} neu gewürfelt → ${n}</p>`;$('pres').innerHTML=PR.res+PR.extra},
+ pkundo:()=>{if(PR.kostDone){S.res[PR.en]=Math.min(C[PR.en],C.cur(PR.en)+PR.kostDone);PR.kostDone=0;PR.kostAuto=false;commit();toast('Kosten zurückgebucht')}},
+ pini:()=>openProbe({typ:'ini',title:'Initiative'}),paw:()=>openProbe({typ:'1w20',kind:'aw',title:'Ausweichen',ziel:C.aw,bel:true}),
+ pm:x=>{PR.mod=clamp(PR.mod+(+x),-10,10);PR.res='';PR.extra='';drawProbe()},proll:()=>doRoll(),
  slot:x=>{if(sel){equip(sel,x);return}const it=S.items.find(i=>i.id===S.slots[x]);if(it)confirmDlg(`${it.name} ablegen? Der Gegenstand kommt nach „${(S.orte.find(o=>o.id!=='koerper')||{n:'Am Körper'}).n}“.`,()=>{delete S.slots[x];it.ort=(S.orte.find(o=>o.id!=='koerper')||{id:'koerper'}).id;commit()},'Ablegen');else toast('Wähle zuerst einen Gegenstand im Inventar.')},
  isel:x=>{sel=sel===x?null:x;render()},
  iedit:x=>{const it=S.items.find(i=>i.id===x);formDlg(KIND[it.kind]+' bearbeiten',itemFields(it.kind),{...it,trage:trage(it)},o=>{Object.assign(it,o);commit()},()=>confirmDlg(`${it.name} wirklich löschen?`,()=>{S.items=S.items.filter(i=>i.id!==x);for(const k in S.slots)if(S.slots[k]===x)delete S.slots[k];if(sel===x)sel=null;commit()},'Löschen'))},
@@ -902,7 +1029,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='q'){Q=el.value;filt(Q);return}if(el.id==='iq'){IQ=el.value;ifilt();return}if(el.id==='ik'){IK=el.value;ifilt();return}
  if(el.dataset.b===undefined)return;const v=el.type==='checkbox'?el.checked:(el.type==='number'||el.dataset.n!==undefined)?(el.value===''?0:+el.value):el.value;
  setP(el.dataset.b,v);save();if(el.dataset.top!==undefined){C=calc();renderTop()}});
-document.addEventListener('change',e=>{const el=e.target;if(el.id==='stsenken'){S.steig.senken=el.checked;commit();return}if(el.id==='papply'){PR.apply=el.checked;PR.res='';drawProbe();return}if(el.dataset.r!==undefined)render()});
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='stsenken'){S.steig.senken=el.checked;commit();return}if(el.id==='papply'){PR.apply=el.checked;PR.res='';PR.extra='';drawProbe();return}if(el.id&&el.id.startsWith('fk-')){PR.fk[el.id.slice(3)]=+el.value;PR.res='';PR.extra='';drawProbe();return}if(el.id==='pkost'){PR.kost=+el.value||0;return}if(el.id==='pkauto'){PR.kostAuto=el.checked;S.kostAuto=el.checked;save();return}if(el.id==='pmun'){PR.munAuto=el.checked;return}if(el.dataset.r!==undefined)render()});
 dlg.addEventListener('close',()=>{PR=null});
 $('fImg').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();
  rd.onload=()=>{const im=new Image();im.onload=()=>{const M=720,sc=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
