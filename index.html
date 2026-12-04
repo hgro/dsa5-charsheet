@@ -47,7 +47,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <header class="top">
  <div class="row" id="topRow"></div>
  <nav class="tabs" id="tabs">
-  <a href="#held" data-t="held">Held</a><a href="#ausruestung" data-t="ausruestung">Ausrüstung</a><a href="#fertigkeiten" data-t="fertigkeiten">Fertigkeiten</a><a href="#kampf" data-t="kampf">Kampftechniken</a><a href="#vorteile" data-t="vorteile">Vor- &amp; Nachteile</a><a href="#zauber" data-t="zauber">Zauber</a>
+  <a href="#held" data-t="held">Held</a><a href="#kampf" data-t="kampf">Kampf</a><a href="#ausruestung" data-t="ausruestung">Ausrüstung</a><a href="#fertigkeiten" data-t="fertigkeiten">Fertigkeiten</a><a href="#techniken" data-t="techniken">Kampftechniken</a><a href="#vorteile" data-t="vorteile">Vor- &amp; Nachteile</a><a href="#zauber" data-t="zauber">Zauber</a>
  </nav>
 </header>
 <style>
@@ -190,6 +190,16 @@ body.stm main{padding-bottom:220px}
 </style>
 <div class="stbar" id="stbar" hidden></div>
 <style>input:disabled,select:disabled{background:var(--card2);color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink);border-style:dashed;cursor:not-allowed}select:disabled{appearance:none}</style>
+<style>
+.oh{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0 6px;margin-top:6px;cursor:pointer;text-align:left;min-height:44px}
+.oh .cz{font-size:14px;color:var(--gold)}.oh .chev{width:16px;color:var(--gold)}.oh .mut{margin-left:auto}
+.slot.no{opacity:.35}.slot.tgt{border-color:var(--acc);border-style:solid;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
+.slot.bad{outline:3px solid var(--warn);outline-offset:1px}
+</style>
+<style>@media(min-width:900px) and (min-height:700px){.dollc{position:sticky;top:190px}}</style>
+<style>.svs{display:block;font-size:13px;color:#a99d7c}.svs.d{color:#f1c76a;font-weight:700}
+.tb.dirty{border-color:#f1c76a;color:#fff3cf;font-weight:700}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f1c76a;margin-right:7px;vertical-align:middle;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}</style>
 <script>{
 const EIG=['MU','KL','IN','CH','FF','GE','KO','KK'];
 const EIGN={MU:'Mut',KL:'Klugheit',IN:'Intuition',CH:'Charisma',FF:'Fingerfertigkeit',GE:'Gewandtheit',KO:'Konstitution',KK:'Körperkraft'};
@@ -401,7 +411,7 @@ function neuHeld(){return{v:1,name:'',spieler:'',spezies:'Mensch',spWahl:{plus:'
  eig:Object.fromEntries(EIG.map(e=>[e,8])),tal:{},kt:{},vor:[],nach:[],sf:[],zauber:[],tricks:[],
  apLog:[],apManuell:0,apVerfallen:0,steigLog:[],steig:null,modus:'erschaffung',frei:false,leitAsp:'KL',leitKap:'MU',
  zukauf:{le:0,ae:0,ke:0},res:{le:null,ae:null,ke:null,schip:null},zust:{bet:0,fur:0,par:0,ver:0,schmerzPlus:0},
- items:[],slots:{},geld:{D:0,S:0,H:0,K:0}}}
+ orte:[{id:'koerper',n:'Am Körper',z:1},{id:'rucksack',n:'Rucksack',z:1},{id:'lager',n:'Reittier',z:0}],zu:{},items:[],slots:{},geld:{D:0,S:0,H:0,K:0}}}
 
 function beispiel(){const h=neuHeld();
  Object.assign(h,{name:'Alara Sternwind',spezies:'Halbelf',spWahl:{plus:'IN',minus:''},kultur:'Mittelreich',profession:'Gildenmagierin',grad:2,
@@ -452,7 +462,7 @@ function calc(){
   V:S.vor.reduce((a,v)=>a+vAp('vor',v),0),N:S.nach.reduce((a,v)=>a+vAp('nach',v),0),S:S.sf.reduce((a,x)=>a+sfAp(x),0),M:+S.apManuell||0,VF:+S.apVerfallen||0,ZK:['le','ae','ke'].reduce((a,k)=>a+sumCost('D',0,+zk0[k]||0),0)};
  ap.spent=ap.sp+ap.E+ap.T+ap.K+ap.Z+ap.V-ap.N+ap.S+ap.M+ap.ZK+ap.VF;ap.erh=S.apLog.reduce((a,x)=>a+(+x.ap||0),0);ap.total=g.ap+ap.erh;ap.avail=ap.total-ap.spent;
  const eq=new Set(Object.values(S.slots).filter(Boolean));let gew=0,rs=0,be=0;
- for(const it of S.items){const on=eq.has(it.id);if(on||it.ort!=='lager')gew+=an(it)*(+it.gew||0);if(on&&it.kind==='ruestung'){rs+=+it.rs||0;be+=+it.be||0}}
+ for(const it of S.items){const on=eq.has(it.id);const oo=S.orte.find(o=>o.id===it.ort);if(on||!oo||oo.z||oo.id==='koerper')gew+=an(it)*(+it.gew||0);if(on&&it.kind==='ruestung'){rs+=+it.rs||0;be+=+it.be||0}}
  const belR=Math.max(0,be-sfSt('Belastungsgewöhnung')),belG=gew>tk?Math.ceil((gew-tk)/4):0,bel=Math.min(4,belR+belG);
  const mx={le,ae,ke,schip},cur=k=>S.res[k]==null?mx[k]:Math.min(S.res[k],mx[k]);
  const leC=cur('le');let sch=0;
@@ -540,12 +550,23 @@ function checks(){const W=[],g=C.g,E=C.E,crea=S.modus==='erschaffung',mx=a=>Math
  if(!C.geweiht&&S.zauber.some(z=>z.art==='Liturgie'||z.art==='Zeremonie'))W.push('Liturgien vorhanden, aber kein Vorteil Geweihter.');
  return W}
 
+/* ---------- Gespeichert-Status ---------- */
+let SAVED=null,SAVEDAT=0;
+const sig=()=>{const t=JSON.stringify(S);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
+const dirty=()=>sig()!==SAVED;
+function markSaved(){SAVED=sig();SAVEDAT=Date.now();try{localStorage.setItem(KEY+'-saved',JSON.stringify({sig:SAVED,at:SAVEDAT}))}catch{}if(C)renderTop()}
+const p2=n=>String(n).padStart(2,'0');
+const stamp=(d=new Date())=>`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}`;
+const fname=()=>`${stamp()}-${((S.name||'Held').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'Held')}.json`;
+function savedTxt(){if(!SAVEDAT)return'noch nie als Datei gespeichert';const d=new Date(SAVEDAT),t=new Date();
+ return'gespeichert '+(d.toDateString()===t.toDateString()?'heute':d.toLocaleDateString('de-DE'))+` um ${p2(d.getHours())}:${p2(d.getMinutes())} Uhr`}
+
 /* ---------- Kopf ---------- */
 function renderTop(){const a=C.ap.avail;
- $('topRow').innerHTML=`<div class="hn"><h1>${esc(S.name||'Namenloser Held')}</h1><small>${esc([S.spezies,S.profession,C.g.n].filter(Boolean).join(' · '))}</small></div>
+ $('topRow').innerHTML=`<div class="hn"><h1>${esc(S.name||'Namenloser Held')}</h1><small>${esc([S.spezies,S.profession,C.g.n].filter(Boolean).join(' · '))}</small><small class="svs ${dirty()?'d':''}">${dirty()?'Ungespeicherte Änderungen – bitte speichern':savedTxt()}</small></div>
  <span class="chip ${a<0?'neg':''}" title="Verfügbare Abenteuerpunkte"><span class="sm">AP frei</span><b>${a}</b><span class="sm">von ${C.ap.total}</span></span>
  <div class="seg" role="group" aria-label="Modus"><button data-a="modus" data-x="erschaffung" class="${S.modus==='erschaffung'?'on':''}">Erschaffung</button><button data-a="modus" data-x="spiel" class="${S.modus==='spiel'?'on':''}">Spiel</button></div>
- ${S.modus==='spiel'?`<button class="tb ${ST()?'on':''}" data-a="steigern">${ST()?'Steigerung läuft':'Steigern'}</button>`:''}<div class="row"><button class="tb" data-a="neu">Neu</button><button class="tb" data-a="laden">Laden</button><button class="tb" data-a="speichern">Speichern</button></div>`;
+ ${S.modus==='spiel'?`<button class="tb ${ST()?'on':''}" data-a="steigern">${ST()?'Steigerung läuft':'Steigern'}</button>`:''}<div class="row"><button class="tb" data-a="neu">Neu</button><button class="tb" data-a="laden">Laden</button><button class="tb ${dirty()?'dirty':''}" data-a="speichern" title="${dirty()?'Es gibt ungespeicherte Änderungen':'Alles gespeichert'}">${dirty()?'<span class="dot"></span>':''}Speichern</button></div>`;
  document.querySelectorAll('#tabs a').forEach(x=>x.classList.toggle('on',x.dataset.t===tab))}
 
 /* ---------- Tab 1: Held ---------- */
@@ -608,35 +629,63 @@ function vHeld(){const sp=C.sp,E=C.E,ap=C.ap,W=checks();
 /* ---------- Tab 2: Ausrüstung ---------- */
 const an=it=>it.anz===''||it.anz==null?1:+it.anz;
 const slotOf=id=>(SLOTS.find(s=>S.slots[s[0]]===id)||[])[1];
-function wTable(){const ws=S.items.filter(i=>i.kind==='waffe'||i.kind==='fern');
+function wTable(){const ws=S.items.filter(i=>i.kind==='waffe'||i.kind==='fern').sort((x,y)=>(slotOf(y.id)?1:0)-(slotOf(x.id)?1:0));
  if(!ws.length)return'<p class="mut">Noch keine Waffen – füge sie im Reiter Ausrüstung hinzu.</p>';
  return`<div class="scroll"><table class="wt"><thead><tr><th>Waffe</th><th>Kampftechnik</th><th class="n">AT/FK</th><th class="n">PA</th><th class="n">TP</th><th>RW</th><th></th></tr></thead><tbody>${ws.map(it=>{const w=wWerte(it),s=slotOf(it.id);
   return`<tr><td><b>${esc(it.name)}</b>${s?` <span class="badge">${esc(s)}</span>`:''}</td><td>${esc(it.kt)}</td><td class="n">${w.at}</td><td class="n">${w.pa??'–'}</td><td class="n">${esc(w.tp)}</td><td>${esc(it.kind==='fern'?it.rwf:it.rw)}${it.kind==='fern'?` <span class="sm mut">LZ ${esc(it.lz)}</span>`:''}</td>
   <td class="n"><button class="btn s" data-a="pw" data-x="${it.id}">Angriff</button> <button class="btn s" data-a="dmg" data-x="${it.id}">Schaden</button></td></tr>`}).join('')}</tbody></table></div>
   <p class="hint">TP enthalten den Schadensbonus: je Punkt der Leiteigenschaft über der Schadensschwelle +1.</p>`}
-function vAus(){const zu=Object.keys(ORT),tot=(+S.geld.D||0)*10+(+S.geld.S||0)+(+S.geld.H||0)/10+(+S.geld.K||0)/100;
- const isEq=id=>C.eq.has(id),grp=o=>S.items.map((it,i)=>[it,i]).filter(([it])=>(isEq(it.id)?'koerper':it.ort)===o);
- const pct=C.tk?clamp(C.gew/C.tk*100,0,100):100;
- return`<div class="g g2"><section class="card"><h2>Am Körper</h2><div class="doll">${SLOTS.map(([id,lab,r,c])=>{const it=S.items.find(i=>i.id===S.slots[id]);
-  return`<div class="slot ${it?'f':''} ${sel?'tgt':''}" data-slot="${id}" data-a="slot" data-x="${id}" style="grid-row:${r};grid-column:${c}" role="button" tabindex="0"><small>${lab}</small>${it?`<span>${esc(it.name)}</span>${it.kind==='ruestung'?`<span class="sm mut">RS ${+it.rs||0} · BE ${+it.be||0}</span>`:''}`:'<span class="sm mut">frei</span>'}</div>`}).join('')}
+const TRAGE={'':'nicht anlegbar',hand:'Hand (Waffe, Schild, Fackel …)',koerper:'Körper (Rüstung, Kleidung)',kopf:'Kopf',hals:'Hals',umhang:'Umhang',handschuhe:'Hände (Handschuhe)',ring:'Finger (Ring)',stiefel:'Füße (Stiefel)'};
+const SLOTT={helm:'kopf',hals:'hals',umhang:'umhang',ruestung:'koerper',rechts:'hand',links:'hand',hand:'handschuhe',ring1:'ring',ring2:'ring',stiefel:'stiefel'};
+function trage(it){if(it.trage!=null)return it.trage;if(it.kind==='waffe'||it.kind==='fern')return'hand';const n=(it.name||'').toLowerCase();
+ if(it.kind==='ruestung')return/helm|haube|kappe/.test(n)?'kopf':'koerper';
+ if(/helm|mütze|kapuze|haube|\bhut\b/.test(n))return'kopf';if(/amulett|kette|halsband|anhänger|medaillon/.test(n))return'hals';if(/umhang|mantel|cape/.test(n))return'umhang';
+ if(/handschuh|fäustling|stulpen/.test(n))return'handschuhe';if(/ring/.test(n))return'ring';if(/stiefel|schuhe/.test(n))return'stiefel';if(/fackel|laterne|schild/.test(n))return'hand';
+ if(/kleidung|robe|gewand|livree/.test(n))return'koerper';return''}
+const fits=(it,slot)=>slot==='__ab'||trage(it)===SLOTT[slot];
+const ortOf=it=>C.eq.has(it.id)?'koerper':(S.orte.some(o=>o.id===it.ort)?it.ort:(S.orte.find(o=>o.id!=='koerper')||S.orte[0]).id);
+let IQ='',IK='';
+function vAus(){const tot=(+S.geld.D||0)*10+(+S.geld.S||0)+(+S.geld.H||0)/10+(+S.geld.K||0)/100,selIt=sel&&S.items.find(i=>i.id===sel);
+ const grp=o=>S.items.map((it,i)=>[it,i]).filter(([it])=>ortOf(it)===o),pct=C.tk?clamp(C.gew/C.tk*100,0,100):100;
+ return`<div class="g g2"><section class="card dollc"><h2>Am Körper</h2><div class="doll">${SLOTS.map(([id,lab,r,c])=>{const it=S.items.find(i=>i.id===S.slots[id]);
+  return`<div class="slot ${it?'f':''} ${selIt?(fits(selIt,id)?'tgt':'no'):''}" data-slot="${id}" data-a="slot" data-x="${id}" style="grid-row:${r};grid-column:${c}" role="button" tabindex="0"><small>${lab}</small>${it?`<span>${esc(it.name)}</span>${it.kind==='ruestung'?`<span class="sm mut">RS ${+it.rs||0} · BE ${+it.be||0}</span>`:''}`:'<span class="sm mut">frei</span>'}</div>`}).join('')}
   <div class="dpic">${S.bild?`<img src="${esc(S.bild)}" alt="">`:SIL}</div></div>
-  <p class="hint">${sel?'<b>Jetzt ein Feld antippen</b>, um den gewählten Gegenstand anzulegen.':'Gegenstand am Punkte-Griff auf ein Feld ziehen – oder Gegenstand antippen und dann das Feld. Belegtes Feld antippen zum Ablegen.'}</p></section>
+  <p class="hint">${selIt?`<b>${esc(selIt.name)}</b> passt auf: ${esc(TRAGE[trage(selIt)]||'keine Stelle')}. Jetzt ein hervorgehobenes Feld antippen.`:'Gegenstand am Punkte-Griff auf ein Feld ziehen – oder antippen und dann das Feld. Jeder Gegenstand passt nur an seinen Trageplatz (im Stift-Dialog einstellbar). Belegtes Feld antippen zum Ablegen.'}</p></section>
  <section class="card drop" data-slot="__ab"><h2>Inventar<span class="x">${S.items.length} Gegenstände</span></h2>
-  ${zu.map(o=>{const L=grp(o),w=L.reduce((a,[it])=>a+an(it)*(+it.gew||0),0);return`<h3>${ORT[o]} <span class="mut sm">· ${fmt(w)} Stein${o==='lager'?' (zählt nicht)':''}</span></h3>${L.length?L.map(([it,i])=>{const s=slotOf(it.id);
-   return`<div class="it ${sel===it.id?'sel':''}"><span class="grip" data-x="${it.id}" title="Ziehen">${IC.grip}</span><button class="nm" data-a="isel" data-x="${it.id}">${esc(it.name)}${an(it)!==1?' ×'+an(it):''}<small>${KIND[it.kind]} · ${fmt(an(it)*(+it.gew||0))} Stein${s?' · angelegt: '+esc(s):''}</small></button>
-   <select data-b="items.${i}.ort" data-r aria-label="Aufbewahrung" ${s?'disabled':''}>${zu.map(x=>opt(x,ORT[x],s?'koerper':it.ort)).join('')}</select><button class="ib" data-a="iedit" data-x="${it.id}" aria-label="Bearbeiten">${IC.edit}</button></div>`}).join(''):'<p class="sm mut">leer</p>'}`}).join('')}
+  <div class="row"><input id="iq" type="search" placeholder="Suchen …" aria-label="Inventar durchsuchen" style="flex:1 1 160px"><select id="ik" style="flex:0 1 190px" aria-label="Kategorie"><option value="">Alle Kategorien</option>${Object.entries(KIND).map(([k,l])=>opt(k,l,IK)).join('')}<option value="__eq" ${IK==='__eq'?'selected':''}>Nur angelegte</option></select></div>
+  <p class="sm mut" id="inone" hidden>Keine Treffer.</p>
+  ${S.orte.map(o=>{const L=grp(o.id),w=L.reduce((a,[it])=>a+an(it)*(+it.gew||0),0),zu=!!S.zu[o.id];
+   return`<div class="og" data-og><button class="oh" data-a="otog" data-x="${esc(o.id)}" aria-expanded="${!zu}"><span class="chev">${zu?'▸':'▾'}</span><span class="cz">${esc(o.n)}</span><span class="mut sm">${L.length} · ${fmt(w)} Stein${o.z||o.id==='koerper'?'':' (zählt nicht)'}</span></button>
+   <div ${zu?'hidden':''}>${L.length?L.map(([it,i])=>{const s=slotOf(it.id),t=trage(it);
+    return`<div class="it ${sel===it.id?'sel':''}" data-k="${it.kind}" data-e="${s?1:0}" data-n="${esc((it.name+' '+(it.notiz||'')).toLowerCase())}"><span class="grip" data-x="${it.id}" title="Ziehen">${IC.grip}</span><button class="nm" data-a="isel" data-x="${it.id}">${esc(it.name)}${an(it)!==1?' ×'+an(it):''}<small>${KIND[it.kind]} · ${fmt(an(it)*(+it.gew||0))} Stein${s?' · angelegt: '+esc(s):t?' · trägt man: '+esc(TRAGE[t].split(' (')[0]):''}</small></button>
+    <select data-b="items.${i}.ort" data-r aria-label="Aufbewahrung" ${s?'disabled':''}>${S.orte.map(x=>opt(x.id,x.n,ortOf(it))).join('')}</select><button class="ib" data-a="iedit" data-x="${it.id}" aria-label="Bearbeiten">${IC.edit}</button></div>`}).join(''):'<p class="sm mut">leer</p>'}</div></div>`}).join('')}
   <h3>Hinzufügen</h3><div class="row"><select id="icat" style="flex:1 1 200px" aria-label="Katalog">${Object.keys(KIND).map(k=>`<optgroup label="${KIND[k]}">${ICAT.map((c,i)=>c.kind===k?`<option value="${i}">${esc(c.name)}</option>`:'').join('')}</optgroup>`).join('')}</select><button class="btn p" data-a="iadd">Hinzufügen</button></div>
-  <div class="row" style="margin-top:8px"><span class="sm mut">Eigener Eintrag:</span>${Object.entries(KIND).map(([k,l])=>`<button class="btn s" data-a="inew" data-x="${k}">${l}</button>`).join('')}</div></section></div>
- <div class="g" style="margin-top:16px"><section class="card"><h2>Waffen</h2>${wTable()}</section></div>
+  <div class="row" style="margin-top:8px"><span class="sm mut">Eigener Eintrag:</span>${Object.entries(KIND).map(([k,l])=>`<button class="btn s" data-a="inew" data-x="${k}">${l}</button>`).join('')}</div>
+  <details style="margin-top:14px"><summary class="cz" style="cursor:pointer;color:var(--gold);font-size:14px">Aufbewahrungsorte verwalten</summary>
+   ${S.orte.map((o,i)=>`<div class="row" style="margin-top:8px"><input value="${esc(o.n)}" data-b="orte.${i}.n" aria-label="Name des Orts" style="flex:1 1 160px">${o.id==='koerper'?'<span class="sm mut">zählt immer</span>':`<label class="row sm" style="gap:6px"><input type="checkbox" style="width:22px;min-height:22px" data-b="orte.${i}.z" data-r ${o.z?'checked':''}> Gewicht zählt</label><button class="ib" data-a="odel" data-x="${i}" aria-label="Ort löschen">${IC.del}</button>`}</div>`).join('')}
+   <div class="row" style="margin-top:10px"><input id="onew" placeholder="Neuer Ort, z. B. Satteltaschen" style="flex:1 1 180px"><label class="row sm" style="gap:6px"><input type="checkbox" id="oz" style="width:22px;min-height:22px"> Gewicht zählt</label><button class="btn p" data-a="oadd">Ort hinzufügen</button></div></details></section></div>
  <div class="g g2" style="margin-top:16px"><section class="card"><h2>Last &amp; Rüstung</h2>
   <div class="row" style="justify-content:space-between"><span>Getragen</span><b class="num">${fmt(C.gew)} / ${C.tk} Stein</b></div><div class="meter"><i class="${C.gew>C.tk?'o':''}" style="width:${pct}%"></i></div>
   <div class="sg" style="margin-top:10px">${sv('Rüstungsschutz',C.rs)}${sv('Belastung (BE)',C.be)}${sv('Belastung gesamt',ROM[C.bel],`Rüstung ${C.belR} + Gewicht ${C.belG}`)}</div>
-  ${S.items.filter(i=>C.eq.has(i.id)&&i.kind==='ruestung'&&i.zus).map(i=>`<p class="hint">${esc(i.name)}: ${esc(i.zus)}</p>`).join('')}
   <p class="hint">Je angefangene 4 Stein über der Tragkraft: eine Stufe Belastung. Belastungsgewöhnung senkt die Belastung aus Rüstung.</p></section>
  <section class="card"><h2>Geldbeutel<span class="x">${fmt(tot)} Silbertaler</span></h2><div class="geld">
   ${[['D','Dukaten'],['S','Silbertaler'],['H','Heller'],['K','Kreuzer']].map(([k,l])=>`<label class="f">${l}<input type="number" inputmode="numeric" value="${+S.geld[k]||0}" data-b="geld.${k}" data-n data-r></label>`).join('')}</div>
   <p class="hint">1 Dukat = 10 Silbertaler = 100 Heller = 1000 Kreuzer</p></section></div>`}
+function ifilt(){const q=IQ.trim().toLowerCase();let any=false;
+ document.querySelectorAll('.it[data-n]').forEach(r=>{const ok=(!q||r.dataset.n.includes(q))&&(!IK||(IK==='__eq'?r.dataset.e==='1':r.dataset.k===IK));r.hidden=!ok;if(ok)any=true});
+ document.querySelectorAll('[data-og]').forEach(g=>{g.hidden=!!(q||IK)&&!g.querySelector('.it[data-n]:not([hidden])')});const n=$('inone');if(n)n.hidden=any||!(q||IK)}
 
+/* ---------- Tab: Kampf ---------- */
+function vKampf(){const m=C.zus+C.bel,arm=S.items.filter(i=>C.eq.has(i.id)&&i.kind==='ruestung');
+ return`<div class="g g2"><section class="card"><h2>Lebenskraft im Kampf</h2><div class="res">${resRow('le','Lebensenergie','--le')}${C.zauberer?resRow('ae','Astralenergie','--ae'):''}${C.geweiht?resRow('ke','Karmaenergie','--ke'):''}</div>
+  <div class="sg" style="margin-top:12px">${sv('Schmerz',ROM[C.schmerz])}${sv('Belastung',ROM[C.bel])}${sv('Abzug gesamt',m?'−'+m:'0','Zustände + Belastung')}</div>
+  <p class="hint">Weitere Zustände stellst du im Reiter Held ein.</p></section>
+ <section class="card"><h2>Kampfgrundwerte</h2><div class="sg">${sv('Initiative',C.ini,'+ 1W6')}${sv('Ausweichen',C.aw)}${sv('Rüstungsschutz',C.rs)}${sv('Wundschwelle',C.ws)}${sv('Seelenkraft',C.sk)}${sv('Zähigkeit',C.zk)}</div>
+  <div class="row" style="margin-top:12px"><button class="btn" data-a="pini">${IC.die} Initiative</button><button class="btn" data-a="paw">${IC.die} Ausweichen</button></div>
+  <h3>Angelegte Rüstung</h3>${arm.length?`<ul class="lst">${arm.map(i=>`<li><span>${esc(i.name)}${i.zus?` <span class="sm mut">${esc(i.zus)}</span>`:''}</span><span class="num">RS ${+i.rs||0} · BE ${+i.be||0}</span></li>`).join('')}</ul>`:'<p class="sm mut">keine</p>'}</section></div>
+ <div class="g" style="margin-top:16px"><section class="card"><h2>Waffen</h2>${wTable()}</section></div>`}
+
+/* ---------- Tab: Kampftechniken ---------- */
 /* ---------- Tab 3: Fertigkeiten ---------- */
 function vFert(){const bel=C.bel;
  return`<div class="row" style="justify-content:space-between;margin-bottom:14px"><input id="q" class="srch" type="search" placeholder="Fertigkeit suchen …" aria-label="Fertigkeit suchen">
@@ -648,17 +697,13 @@ function vFert(){const bel=C.bel;
 function filt(q){q=q.trim().toLowerCase();document.querySelectorAll('.tr[data-n]').forEach(r=>r.hidden=!!q&&!r.dataset.n.includes(q));
  document.querySelectorAll('[data-grp]').forEach(c=>c.hidden=!c.querySelector('.tr[data-n]:not([hidden])'))}
 
-/* ---------- Tab 4: Kampftechniken ---------- */
 function rowK(k){const w=ktWerte(k);
  return`<div class="tr kt"><div><b>${k.n}</b><div class="pr">${k.l.join('/')} ${k.l.map(e=>C.E[e]).join('/')}</div></div><span class="badge" title="Steigerungsfaktor">${k.k}</span>${stp('kt',k.n,w.v)}
  <span class="avs"><button class="av" data-a="pk" data-k="at" data-x="${k.n}"><small>${k.fern?'FK':'AT'}</small><b>${w.at}</b></button>${k.pa?`<button class="av" data-a="pk" data-k="pa" data-x="${k.n}"><small>PA</small><b>${w.pa}</b></button>`:''}</span><span class="cost">${nxt('kt',k.n)}</span></div>`}
-function vKampf(){const m=C.zus+C.bel;
- return`<div class="g g2"><section class="card"><h2>Kampfgrundwerte</h2><div class="sg">${sv('Initiative',C.ini,'+ 1W6')}${sv('Ausweichen',C.aw)}${sv('Rüstungsschutz',C.rs)}${sv('Wundschwelle',C.ws)}${sv('Belastung',ROM[C.bel])}${sv('Abzug gesamt',m?'−'+m:'0','Zustände + Belastung')}</div>
-  <div class="row" style="margin-top:12px"><button class="btn" data-a="pini">${IC.die} Initiative</button><button class="btn" data-a="paw">${IC.die} Ausweichen</button></div>
-  <p class="hint">AT = KtW + 1 je 3 Punkte MU über 8 · FK = KtW + 1 je 3 Punkte FF über 8 · PA = KtW/2 (aufgerundet) + 1 je 3 Punkte der Leiteigenschaft über 8. Kampftechniken beginnen bei 6.</p></section>
- <section class="card"><h2>Waffen</h2>${wTable()}</section>
- <section class="card"><h2>Nahkampf</h2>${KT.filter(k=>!k.fern).map(rowK).join('')}</section>
- <section class="card"><h2>Fernkampf</h2>${KT.filter(k=>k.fern).map(rowK).join('')}</section></div>`}
+function vTech(){
+ return`<div class="g g2"><section class="card"><h2>Nahkampf</h2>${KT.filter(k=>!k.fern).map(rowK).join('')}</section>
+ <section class="card"><h2>Fernkampf</h2>${KT.filter(k=>k.fern).map(rowK).join('')}</section></div>
+ <p class="hint">AT = KtW + 1 je 3 Punkte MU über 8 · FK = KtW + 1 je 3 Punkte FF über 8 · PA = KtW/2 (aufgerundet) + 1 je 3 Punkte der Leiteigenschaft über 8. Kampftechniken beginnen bei 6. Werte antippen = würfeln.</p>`}
 
 /* ---------- Tab 5: Vor- & Nachteile, Sonderfertigkeiten ---------- */
 function vList(key,lab){const arr=S[key],cat=key==='vor'?VORT:NACHT,sum=key==='vor'?C.ap.V:C.ap.N,crea=S.modus==='erschaffung';
@@ -721,7 +766,7 @@ function itemFields(kind){const f=[{k:'name',l:'Bezeichnung',w:'w2'},{k:'anz',l:
  if(kind==='waffe')f.push({k:'kt',l:'Kampftechnik',t:'sel',o:ko,w:'w2'},{k:'tp',l:'Trefferpunkte (z. B. 1W6+4)'},{k:'ss',l:'Schadensschwelle',t:'num'},{k:'atm',l:'AT-Modifikator',t:'num'},{k:'pam',l:'PA-Modifikator',t:'num'},{k:'rw',l:'Reichweite',t:'sel',o:['kurz','mittel','lang']});
  if(kind==='fern')f.push({k:'kt',l:'Kampftechnik',t:'sel',o:ko,w:'w2'},{k:'tp',l:'Trefferpunkte'},{k:'lz',l:'Ladezeit (Aktionen)',t:'num'},{k:'rwf',l:'Reichweite (nah/mittel/weit)'},{k:'mun',l:'Munition'});
  if(kind==='ruestung')f.push({k:'rs',l:'Rüstungsschutz',t:'num'},{k:'be',l:'Belastung',t:'num'},{k:'zus',l:'Zusätzliche Abzüge',w:'w2'});
- f.push({k:'ort',l:'Aufbewahrung',t:'sel',o:Object.entries(ORT),w:'w2'},{k:'notiz',l:'Notiz',t:'area'});return f}
+ f.push({k:'trage',l:'Trageplatz (wo anlegbar)',t:'sel',o:Object.entries(TRAGE),w:'w2'},{k:'ort',l:'Aufbewahrung',t:'sel',o:S.orte.map(o=>[o.id,o.n]),w:'w2'},{k:'notiz',l:'Notiz',t:'area'});return f}
 const ZF=[{k:'n',l:'Name',w:'w2'},{k:'art',l:'Art',t:'sel',o:['Zauber','Ritual','Liturgie','Zeremonie']},{k:'k',l:'Steigerungsfaktor',t:'sel',o:['A','B','C','D']},
  {k:'p0',l:'Probe 1',t:'sel',o:EIG},{k:'p1',l:'Probe 2',t:'sel',o:EIG},{k:'p2',l:'Probe 3',t:'sel',o:EIG},{k:'m',l:'Merkmal / Aspekt'},{k:'c',l:'Kosten'},
  {k:'r',l:'Reichweite'},{k:'d',l:'Wirkungsdauer'},{k:'notiz',l:'Notiz',t:'area'}];
@@ -760,6 +805,10 @@ function doRoll(){const m=PR.mod-abzug();let h='';
 const ACT={
  modus:x=>{if(ST()&&x!=='spiel')return toast('Erst die laufende Steigerung anwenden oder verwerfen.');S.modus=x;commit();toast(x==='spiel'?'Spielmodus: Steigern nach den Regeln für erfahrene Helden':'Erschaffungsmodus: Grenzen des Erfahrungsgrads gelten')},
  dclose:()=>closeDlg(),
+ otog:x=>{S.zu[x]=!S.zu[x];commit()},
+ oadd:()=>{const n=$('onew').value.trim();if(!n)return toast('Bitte einen Namen für den Ort eingeben');S.orte.push({id:'o'+uid(),n,z:$('oz').checked?1:0});commit();toast(`Ort „${n}“ hinzugefügt`)},
+ odel:x=>{const o=S.orte[+x];if(!o||o.id==='koerper')return;const L=S.items.filter(i=>i.ort===o.id&&!C.eq.has(i.id));
+  confirmDlg(`Ort „${o.n}“ löschen?${L.length?` Die ${L.length} Gegenstände dort kommen an den ersten anderen Ort.`:''}`,()=>{S.orte.splice(+x,1);const t=(S.orte.find(q=>q.id!=='koerper')||S.orte[0]).id;L.forEach(i=>i.ort=t);delete S.zu[o.id];commit()},'Löschen')},
  steigern:()=>{if(ST()){stOpen=!stOpen;render();return}S.steig={on:true,senken:false,base:snap(),refund:{}};stOpen=false;commit();toast('Steigerungsmodus aktiv – Änderungen werden erst mit „Anwenden“ übernommen.')},
  stdet:()=>{stOpen=!stOpen;render()},
  stab:()=>{const st=ST();if(!st)return;const go=()=>{Object.assign(S,JSON.parse(JSON.stringify(st.base)));S.steig=null;commit();toast('Steigerung verworfen')};diffRows().length?confirmDlg('Alle Änderungen dieser Steigerung verwerfen?',go,'Verwerfen'):go()},
@@ -768,14 +817,14 @@ const ACT={
   if(rows.some(r=>r.ap<0&&st.refund[r.id]===undefined)){stOpen=true;render();return toast('Bitte bei jeder Senkung wählen, ob die AP zurückgegeben werden.')}
   const vf=verf(rows),net=rows.reduce((a,r)=>a+r.ap,0)+vf;if(!S.frei&&C.ap.avail-vf<0)return toast('Dafür reichen die AP nicht, wenn die AP nicht zurückgegeben werden.');
   S.apVerfallen=(+S.apVerfallen||0)+vf;S.steigLog.unshift({datum:new Date().toLocaleDateString('de-DE'),ap:net,eintraege:rows.map(r=>`${r.lab} ${r.from} → ${r.to}${r.ap<0?(st.refund[r.id]?' (AP zurück)':' (AP verfallen)'):''}`)});
-  S.steig=null;stOpen=false;commit();toast(`Steigerung angewendet: ${net} AP ausgegeben`)},cyes:()=>{closeDlg();CONF&&CONF()},
- neu:()=>confirmDlg('Einen neuen, leeren Helden anlegen? Der aktuelle Held wird ersetzt – speichere ihn vorher als Datei.',()=>{S=neuHeld();sel=null;commit();toast('Neuer Held angelegt')},'Neuer Held'),
- speichern:()=>{const j=JSON.stringify(S);dlgSet('Held speichern',`<p>Speichere deinen Helden als JSON-Datei. Falls der Download hier nicht klappt, kopiere den Text und füge ihn später unter „Laden“ wieder ein.</p><textarea id="jout" readonly style="font-size:13px;min-height:120px">${esc(j)}</textarea><p class="hint">Der Held wird zusätzlich automatisch in diesem Browser zwischengespeichert.</p>`,
+  S.steig=null;stOpen=false;commit();toast(`Steigerung angewendet: ${net} AP ausgegeben – bitte speichern`)},cyes:()=>{closeDlg();CONF&&CONF()},
+ neu:()=>confirmDlg('Einen neuen, leeren Helden anlegen? Der aktuelle Held wird ersetzt – speichere ihn vorher als Datei.',()=>{S=neuHeld();sel=null;commit();markSaved();toast('Neuer Held angelegt')},'Neuer Held'),
+ speichern:()=>{const j=JSON.stringify(S);dlgSet('Held speichern',`<p>Speichere deinen Helden als JSON-Datei <b>${esc(fname())}</b>. Falls der Download hier nicht klappt, kopiere den Text und füge ihn später unter „Laden“ wieder ein.</p><textarea id="jout" readonly style="font-size:13px;min-height:120px">${esc(j)}</textarea><p class="hint">Der Held wird zusätzlich automatisch in diesem Browser zwischengespeichert.</p>`,
   `<span class="sp"></span><button class="btn" data-a="dclose">Schließen</button><button class="btn" data-a="cp">Text kopieren</button><button class="btn p" data-a="dl">Datei herunterladen</button>`)},
- dl:async()=>{const fn=((S.name||'held').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'held')+'.json',data=JSON.stringify(S,null,1);
-  if(DL){try{await DL.save({filename:fn,data});toast('Gespeichert: '+fn)}catch(e){if(e&&e.code!=='declined')toast('Download hier nicht möglich – bitte „Text kopieren“ nutzen.')}return}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.append(a);a.click();a.remove();toast('Download gestartet: '+fn)}catch{toast('Download nicht möglich – bitte „Text kopieren“ nutzen.')}},
- cp:()=>{const t=$('jout');navigator.clipboard?.writeText(t.value).then(()=>toast('In die Zwischenablage kopiert'),()=>{t.select();toast('Text markiert – bitte manuell kopieren')})??(t.select(),toast('Text markiert – bitte manuell kopieren'))},
+ dl:async()=>{const fn=fname(),data=JSON.stringify(S,null,1);
+  if(DL){try{await DL.save({filename:fn,data});markSaved();closeDlg();toast('Gespeichert: '+fn)}catch(e){if(e&&e.code!=='declined')toast('Download hier nicht möglich – bitte „Text kopieren“ nutzen.')}return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.append(a);a.click();a.remove();markSaved();closeDlg();toast('Download gestartet: '+fn)}catch{toast('Download nicht möglich – bitte „Text kopieren“ nutzen.')}},
+ cp:()=>{const t=$('jout');navigator.clipboard?.writeText(t.value).then(()=>{markSaved();toast('In die Zwischenablage kopiert – als Datei '+fname()+' ablegen')},()=>{t.select();toast('Text markiert – bitte manuell kopieren')})??(t.select(),toast('Text markiert – bitte manuell kopieren'))},
  laden:()=>dlgSet('Held laden','<p>Wähle eine gespeicherte Heldendatei (.json) oder füge den gespeicherten Text ein.</p><button class="btn" data-a="lfile">Datei auswählen …</button><textarea id="jin" placeholder="JSON-Text hier einfügen" style="margin-top:12px;font-size:13px"></textarea>',
   '<span class="sp"></span><button class="btn" data-a="dclose">Abbrechen</button><button class="btn p" data-a="ljson">Text übernehmen</button>'),
  lfile:()=>$('fJson').click(),ljson:()=>loadJson($('jin').value),
@@ -804,9 +853,9 @@ const ACT={
  pdmg:()=>{const r=rollTP(PR.tp);let h=tpHtml(r);if(r&&PR.krit)h+=`<p class="rz okc">Kritischer Treffer: ${r.sum*2} TP (verdoppelt)</p>`;$('pres').innerHTML=PR.res+h},
  pini:()=>openProbe({typ:'ini',title:'Initiative'}),paw:()=>openProbe({typ:'1w20',title:'Ausweichen',ziel:C.aw,bel:true}),
  pm:x=>{PR.mod=clamp(PR.mod+(+x),-10,10);PR.res='';drawProbe()},proll:()=>doRoll(),
- slot:x=>{if(sel){equip(sel,x);return}const it=S.items.find(i=>i.id===S.slots[x]);if(it)confirmDlg(`${it.name} ablegen? Der Gegenstand kommt in den Rucksack.`,()=>{delete S.slots[x];it.ort='rucksack';commit()},'Ablegen');else toast('Wähle zuerst einen Gegenstand im Inventar.')},
+ slot:x=>{if(sel){equip(sel,x);return}const it=S.items.find(i=>i.id===S.slots[x]);if(it)confirmDlg(`${it.name} ablegen? Der Gegenstand kommt nach „${(S.orte.find(o=>o.id!=='koerper')||{n:'Am Körper'}).n}“.`,()=>{delete S.slots[x];it.ort=(S.orte.find(o=>o.id!=='koerper')||{id:'koerper'}).id;commit()},'Ablegen');else toast('Wähle zuerst einen Gegenstand im Inventar.')},
  isel:x=>{sel=sel===x?null:x;render()},
- iedit:x=>{const it=S.items.find(i=>i.id===x);formDlg(KIND[it.kind]+' bearbeiten',itemFields(it.kind),it,o=>{Object.assign(it,o);commit()},()=>confirmDlg(`${it.name} wirklich löschen?`,()=>{S.items=S.items.filter(i=>i.id!==x);for(const k in S.slots)if(S.slots[k]===x)delete S.slots[k];if(sel===x)sel=null;commit()},'Löschen'))},
+ iedit:x=>{const it=S.items.find(i=>i.id===x);formDlg(KIND[it.kind]+' bearbeiten',itemFields(it.kind),{...it,trage:trage(it)},o=>{Object.assign(it,o);commit()},()=>confirmDlg(`${it.name} wirklich löschen?`,()=>{S.items=S.items.filter(i=>i.id!==x);for(const k in S.slots)if(S.slots[k]===x)delete S.slots[k];if(sel===x)sel=null;commit()},'Löschen'))},
  iadd:()=>{const c=ICAT[+$('icat').value];S.items.push({id:uid(),anz:1,ort:'rucksack',notiz:'',...c});commit();toast(c.name+' hinzugefügt')},
  inew:k=>{const d={kind:k,name:'',anz:1,gew:0,ort:'rucksack',notiz:''};if(k==='waffe')Object.assign(d,{kt:'Schwerter',tp:'1W6+3',ss:15,atm:0,pam:0,rw:'mittel'});if(k==='fern')Object.assign(d,{kt:'Bögen',tp:'1W6+4',lz:1,rwf:'10/50/80',mun:''});if(k==='ruestung')Object.assign(d,{rs:1,be:0,zus:''});
   formDlg('Neu: '+KIND[k],itemFields(k),d,o=>{S.items.push({...d,...o,id:uid(),name:o.name||KIND[k]});commit()})},
@@ -826,16 +875,17 @@ const ACT={
  fdel:()=>{const fn=FORM.onDel;closeDlg();fn()}};
 function equip(id,slot){const it=S.items.find(i=>i.id===id);if(!it)return;sel=null;
  if(slot==='__ab'){for(const k in S.slots)if(S.slots[k]===id)delete S.slots[k];commit();return}
+ if(!fits(it,slot)){const lab=(SLOTS.find(s=>s[0]===slot)||[])[1];commit();toast(`${it.name} passt nicht auf „${lab}“ – Trageplatz: ${TRAGE[trage(it)]}.`);return}
  for(const k in S.slots)if(S.slots[k]===id)delete S.slots[k];S.slots[slot]=id;it.ort='koerper';commit();toast(`${it.name} angelegt`)}
 
 /* ---------- Speichern / Laden ---------- */
 function merge(d,o){if(!o||typeof o!=='object')return d;for(const k of Object.keys(d)){if(!(k in o))continue;const dv=d[k],ov=o[k];
  if(dv&&typeof dv==='object'&&!Array.isArray(dv)&&ov&&typeof ov==='object'&&!Array.isArray(ov))d[k]=Object.keys(dv).length?merge(dv,ov):ov;
  else if(Array.isArray(dv)?Array.isArray(ov):(dv===null||ov===null||typeof ov===typeof dv))d[k]=ov}return d}
-function loadJson(t){try{const o=JSON.parse(t);if(!o||!o.eig)throw 0;S=merge(neuHeld(),o);sel=null;closeDlg();commit();toast('Held geladen: '+(S.name||'ohne Namen'))}catch{toast('Das ist keine gültige Heldendatei.')}}
-let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},250)}
-function render(){C=calc();renderTop();renderBar();$('main').innerHTML=({held:vHeld,ausruestung:vAus,fertigkeiten:vFert,kampf:vKampf,vorteile:vVN,zauber:vZau}[tab]||vHeld)();
- if(tab==='fertigkeiten'){$('q').value=Q;filt(Q)}}
+function loadJson(t){try{const o=JSON.parse(t);if(!o||!o.eig)throw 0;S=merge(neuHeld(),o);sel=null;closeDlg();commit();markSaved();toast('Held geladen: '+(S.name||'ohne Namen'))}catch{toast('Das ist keine gültige Heldendatei.')}}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}if(C)renderTop()},250)}
+function render(){C=calc();renderTop();renderBar();$('main').innerHTML=({held:vHeld,kampf:vKampf,ausruestung:vAus,fertigkeiten:vFert,techniken:vTech,vorteile:vVN,zauber:vZau}[tab]||vHeld)();
+ if(tab==='fertigkeiten'){$('q').value=Q;filt(Q)}if(tab==='ausruestung'){$('iq').value=IQ;ifilt()}}
 function commit(){save();render()}
 function renderBar(){const st=ST(),el=$('stbar');document.body.classList.toggle('stm',!!st);if(!st){el.hidden=true;el.innerHTML='';return}
  const rows=diffRows(),cost=rows.filter(r=>r.ap>0).reduce((a,r)=>a+r.ap,0),back=rows.filter(r=>r.ap<0&&st.refund[r.id]===true).reduce((a,r)=>a-r.ap,0),vf=verf(rows),open=rows.filter(r=>r.ap<0&&st.refund[r.id]===undefined).length;
@@ -849,7 +899,7 @@ function setP(path,val){const ks=path.split('.');let o=S;for(let i=0;i<ks.length
 /* ---------- Ereignisse ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.x,b)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.slot')){e.preventDefault();ACT.slot(e.target.dataset.x)}});
-document.addEventListener('input',e=>{const el=e.target;if(el.id==='q'){Q=el.value;filt(Q);return}
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='q'){Q=el.value;filt(Q);return}if(el.id==='iq'){IQ=el.value;ifilt();return}if(el.id==='ik'){IK=el.value;ifilt();return}
  if(el.dataset.b===undefined)return;const v=el.type==='checkbox'?el.checked:(el.type==='number'||el.dataset.n!==undefined)?(el.value===''?0:+el.value):el.value;
  setP(el.dataset.b,v);save();if(el.dataset.top!==undefined){C=calc();renderTop()}});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='stsenken'){S.steig.senken=el.checked;commit();return}if(el.id==='papply'){PR.apply=el.checked;PR.res='';drawProbe();return}if(el.dataset.r!==undefined)render()});
@@ -860,18 +910,21 @@ $('fImg').addEventListener('change',e=>{const f=e.target.files[0];e.target.value
 $('fJson').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();rd.onload=()=>loadJson(rd.result);rd.readAsText(f)});
 /* Ziehen & Ablegen (Maus, Stift und Finger) */
 let drag=null;
-const hotAt=(x,y)=>{document.querySelectorAll('.hot').forEach(n=>n.classList.remove('hot'));const t=document.elementFromPoint(x,y)?.closest('[data-slot]');if(t)t.classList.add('hot');return t};
+const hotAt=(x,y)=>{document.querySelectorAll('.hot,.bad').forEach(n=>n.classList.remove('hot','bad'));const t=document.elementFromPoint(x,y)?.closest('[data-slot]'),it=drag&&S.items.find(i=>i.id===drag.id);if(t)t.classList.add(!it||fits(it,t.dataset.slot)?'hot':'bad');return t};
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();const it=S.items.find(i=>i.id===g.dataset.x);if(!it)return;
- const gh=document.createElement('div');gh.className='ghost';gh.textContent=it.name;document.body.append(gh);drag={id:it.id,gh};gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';try{g.setPointerCapture(e.pointerId)}catch{}});
+ const gh=document.createElement('div');gh.className='ghost';gh.textContent=it.name;document.body.append(gh);drag={id:it.id,gh};document.querySelectorAll('[data-slot]').forEach(s=>{if(s.dataset.slot!=='__ab')s.classList.add(fits(it,s.dataset.slot)?'tgt':'no')});gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';try{g.setPointerCapture(e.pointerId)}catch{}});
 document.addEventListener('pointermove',e=>{if(!drag)return;drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px';hotAt(e.clientX,e.clientY)});
-const endDrag=(e,drop)=>{if(!drag)return;const t=drop?hotAt(e.clientX,e.clientY):null,id=drag.id;drag.gh.remove();drag=null;document.querySelectorAll('.hot').forEach(n=>n.classList.remove('hot'));if(t)equip(id,t.dataset.slot)};
+const endDrag=(e,drop)=>{if(!drag)return;const t=drop?hotAt(e.clientX,e.clientY):null,id=drag.id;drag.gh.remove();drag=null;document.querySelectorAll('.tgt,.no').forEach(n=>{if(!sel)n.classList.remove('tgt','no')});document.querySelectorAll('.hot,.bad').forEach(n=>n.classList.remove('hot','bad'));if(t)equip(id,t.dataset.slot)};
 document.addEventListener('pointerup',e=>endDrag(e,true));document.addEventListener('pointercancel',e=>endDrag(e,false));
-const TABS=['held','ausruestung','fertigkeiten','kampf','vorteile','zauber'];
+const TABS=['held','kampf','ausruestung','fertigkeiten','techniken','vorteile','zauber'];
 function route(){const h=location.hash.slice(1);tab=TABS.includes(h)?h:'held';render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 /* ---------- Start ---------- */
-try{const raw=localStorage.getItem(KEY);S=raw?merge(neuHeld(),JSON.parse(raw)):beispiel()}catch{S=beispiel()}
+let first=false;try{const raw=localStorage.getItem(KEY);first=!raw;S=raw?merge(neuHeld(),JSON.parse(raw)):beispiel()}catch{S=beispiel();first=true}
+try{const sv=JSON.parse(localStorage.getItem(KEY+'-saved')||'null');if(sv){SAVED=sv.sig;SAVEDAT=sv.at}}catch{}
+if(first)SAVED=sig();
+window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
 route();
 if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});
 }</script>
