@@ -549,7 +549,7 @@ function neuHeld(){return{v:1,name:'',spieler:'',spezies:'Mensch',spWahl:{plus:'
  eig:Object.fromEntries(EIG.map(e=>[e,8])),tal:{},kt:{},vor:[],nach:[],sf:[],zauber:[],tricks:[],
  apLog:[],apManuell:0,apVerfallen:0,steigLog:[],steig:null,modus:'erschaffung',frei:false,leitAsp:'KL',leitKap:'MU',
  zukauf:{le:0,ae:0,ke:0},res:{le:null,ae:null,ke:null,schip:null},zust:{bet:0,fur:0,par:0,ver:0,schmerzPlus:0},
- haupthand:'rechts',status:{},gifte:[],krank:[],man:null,tabs:{},kostAuto:true,orte:[{id:'koerper',n:'Am Körper',z:1},{id:'rucksack',n:'Rucksack',z:1},{id:'lager',n:'Reittier',z:0}],zu:{},items:[],slots:{},geld:{D:0,S:0,H:0,K:0}}}
+ haupthand:'rechts',beidAng:false,status:{},gifte:[],krank:[],man:null,tabs:{},kostAuto:true,orte:[{id:'koerper',n:'Am Körper',z:1},{id:'rucksack',n:'Rucksack',z:1},{id:'lager',n:'Reittier',z:0}],zu:{},items:[],slots:{},geld:{D:0,S:0,H:0,K:0}}}
 
 function beispiel(){const h=neuHeld();
  Object.assign(h,{name:'Alara Sternwind',spezies:'Halbelf',spWahl:{plus:'IN',minus:''},kultur:'Mittelreich',profession:'Gildenmagierin',grad:2,
@@ -635,7 +635,7 @@ function wWerte(it){const k=KT.find(x=>x.n===it.kt)||KT.find(x=>x.n==='Raufen'),
  const neben=!!h&&h!==(S.haupthand||'rechts')&&it.kt!=='Schilde'&&!C.st('beidhaendig'),nm=neben?-4:0;
  if(it.kind==='fern')return{k,at:w.at+nm,pa:null,tp:it.tp||'',neben};
  const bonus=Math.max(0,w.lm-(+it.ss||99)),o=h?S.items.find(i=>i.id===S.slots[h==='rechts'?'links':'rechts']):null;
- const two=!!(h&&o&&o.kind==='waffe'&&o.kt!=='Schilde'&&it.kt!=='Schilde'),bk=C.sfSt('Beidhändiger Kampf'),tm=two?-Math.max(0,2-bk):0;
+ const two=!!(S.beidAng&&h&&o&&o.kind==='waffe'&&o.kt!=='Schilde'&&it.kt!=='Schilde'),bk=C.sfSt('Beidhändiger Kampf'),tm=two?-Math.max(0,2-bk):0;
  const ek=!!(h&&!o&&C.sfSt('Einhändiger Kampf')>0&&['Dolche','Fächer','Fechtwaffen','Hiebwaffen','Schwerter'].includes(it.kt))?1:0;
  const sb=h&&o&&o.kt==='Schilde'&&it.kt!=='Schilde'?(+o.pam||0):0,sh=it.kt==='Schilde'?(+it.pam||0):0;
  return{k,at:w.at+(+it.atm||0)+nm+tm+ek,pa:w.pa==null?null:w.pa+(+it.pam||0)+nm+tm+ek+sb+sh,tp:addTP(it.tp,bonus+ek),bonus,neben,two:tm,ek,sb}}
@@ -799,7 +799,7 @@ function wTable(){const ws=S.items.filter(i=>i.kind==='waffe'||i.kind==='fern').
  return`<div class="scroll"><table class="wt"><thead><tr><th>Waffe</th><th>Kampftechnik</th><th class="n">AT/FK</th><th class="n">PA</th><th class="n">TP</th><th>RW</th><th></th></tr></thead><tbody>${ws.map(it=>{const w=wWerte(it),s=slotOf(it.id);
   return`<tr><td><b>${esc(it.name)}</b>${s?` <span class="badge">${esc(s)}</span>`:''}${w.neben?' <span class="badge warn">Nebenhand −4</span>':''}${w.two?` <span class="badge warn">zwei Waffen ${w.two}</span>`:''}${w.ek?' <span class="badge">Einhändiger Kampf +1</span>':''}${w.sb?` <span class="badge">Schild PA ${sgn(w.sb)}</span>`:''}</td><td>${esc(it.kt)}</td><td class="n">${w.at}</td><td class="n">${w.pa??'–'}</td><td class="n">${esc(w.tp)}</td><td>${esc(it.kind==='fern'?it.rwf:it.rw)}${it.kind==='fern'?` <span class="sm mut">LZ ${esc(it.lz)}</span>`:''}</td>
   <td class="n"><button class="btn s" data-a="pw" data-x="${it.id}">Angriff</button> ${w.pa!=null?`<button class="btn s" data-a="pwp" data-x="${it.id}">Parade</button> `:''}<button class="btn s" data-a="dmg" data-x="${it.id}">Schaden</button></td></tr>`}).join('')}</tbody></table></div>
-  <p class="hint">TP enthalten den Schadensbonus: je Punkt der Leiteigenschaft über der Schadensschwelle +1. Eine Waffe in der Nebenhand ist um 4 erschwert (entfällt mit dem Vorteil Beidhändig, nicht bei Schilden). Mit zwei Waffen sind AT und PA beider Waffen um 2 erschwert (Beidhändiger Kampf I: −1, II: 0). Ein Schild gibt seinen PA-Wert auch der Waffe in der anderen Hand; pariert man direkt mit dem Schild, zählt sein PA-Wert doppelt. Einhändiger Kampf: +1 AT/PA/TP, wenn die zweite Hand frei ist.</p>`}
+  <p class="hint">TP enthalten den Schadensbonus: je Punkt der Leiteigenschaft über der Schadensschwelle +1. Eine Waffe in der Nebenhand ist um 4 erschwert (entfällt mit dem Vorteil Beidhändig, nicht bei Schilden). Greifst du in einer Kampfrunde mit beiden Waffen an (Schalter unter Kampfhaltung), sind beide Attacken und alle Verteidigungen dieser Runde um 2 erschwert (Beidhändiger Kampf I: −1, II: 0); greift nur eine Waffe an, entfällt dieser Abzug. Ein Schild gibt seinen PA-Wert auch der Waffe in der anderen Hand; pariert man direkt mit dem Schild, zählt sein PA-Wert doppelt. Einhändiger Kampf: +1 AT/PA/TP, wenn die zweite Hand frei ist.</p>`}
 const TRAGE={'':'nicht anlegbar',hand:'Hand (Waffe, Schild, Fackel …)',koerper:'Körper (Rüstung, Kleidung)',kopf:'Kopf',hals:'Hals',umhang:'Umhang',handschuhe:'Hände (Handschuhe)',ring:'Finger (Ring)',stiefel:'Füße (Stiefel)'};
 const SLOTT={helm:'kopf',hals:'hals',umhang:'umhang',ruestung:'koerper',rechts:'hand',links:'hand',hand:'handschuhe',ring1:'ring',ring2:'ring',stiefel:'stiefel'};
 function trage(it){if(it.trage!=null)return it.trage;if(it.kind==='waffe'||it.kind==='fern')return'hand';const n=(it.name||'').toLowerCase();
@@ -866,7 +866,8 @@ function vKampf(){const m=C.zus+C.bel,arm=S.items.filter(i=>C.eq.has(i.id)&&i.ki
  <section class="card"><h2>Status</h2>${statusHtml()}</section>
  <section class="card"><h2>Kampfhaltung</h2><div class="fg"><label class="f">Haupthand<select data-b="haupthand" data-r>${opt('rechts','rechts',S.haupthand)}${opt('links','links',S.haupthand)}</select></label></div>
   <ul class="lst" style="margin-top:8px">${['rechts','links'].map(h=>{const it=S.items.find(i=>i.id===S.slots[h]);return`<li><span>${h==='rechts'?'Rechte':'Linke'} Hand${h===S.haupthand?' (Haupthand)':' (Nebenhand)'}</span><b>${it?esc(it.name):'leer'}</b></li>`}).join('')}</ul>
-  <p class="hint">${C.st('beidhaendig')?'Vorteil Beidhändig: kein Abzug für die Nebenhand.':'Waffen in der Nebenhand: AT/PA −4 (Schilde ausgenommen). Der Vorteil Beidhändig hebt den Abzug auf.'} Zwei Waffen: AT/PA −${Math.max(0,2-C.sfSt('Beidhändiger Kampf'))} für beide${C.sfSt('Beidhändiger Kampf')?' (Beidhändiger Kampf '+ROM[C.sfSt('Beidhändiger Kampf')]+')':''}. Mit Schild: passiver PA-Bonus für die Waffe, direkte Schildparade mit doppeltem Schild-Bonus.</p>
+  <p class="hint">${C.st('beidhaendig')?'Vorteil Beidhändig: kein Abzug für die Nebenhand.':'Waffen in der Nebenhand: AT/PA −4 (Schilde ausgenommen). Der Vorteil Beidhändig hebt den Abzug auf.'} Beidhändiger Angriff (beide Waffen greifen in dieser Runde an): AT und Verteidigungen −${Math.max(0,2-C.sfSt('Beidhändiger Kampf'))}${C.sfSt('Beidhändiger Kampf')?' (Beidhändiger Kampf '+ROM[C.sfSt('Beidhändiger Kampf')]+')':''}; greift nur eine Waffe an, kein Abzug. Mit Schild: passiver PA-Bonus für die Waffe, direkte Schildparade mit doppeltem Schild-Bonus.</p>
+  <label class="row sm" style="gap:6px;margin-top:8px"><input type="checkbox" data-b="beidAng" data-r style="width:22px;min-height:22px" ${S.beidAng?'checked':''}> Diese Runde mit beiden Waffen angreifen (beidhändiger Angriff)</label>
   <div class="row" style="margin-top:10px"><button class="btn" data-a="manlist">Manöver verwalten</button><button class="btn" data-a="patzlist">Patzertabellen</button></div></section></div>`}
 
 /* ---------- Tab: Kampftechniken ---------- */
